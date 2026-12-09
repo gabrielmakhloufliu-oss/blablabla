@@ -23,7 +23,16 @@ button{background:var(--bt);color:var(--bf);border:2px solid #d9a441;border-radi
 <p>Flèches ou ZQSD : bouger · Espace : attaquer · E : parler / conduire / ouvrir · M : son</p>
 <div id="tc"><div id="dp"><span></span><button data-k="arrowup">▲</button><span></span><button data-k="arrowleft">◀</button><span></span><button data-k="arrowright">▶</button><span></span><button data-k="arrowdown">▼</button><span></span></div>
 <div id="ab"><button data-k="e">Parler</button><button data-k=" ">Épée</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var __cdns=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'];
+var __ci=0;
+function __next(){
+ if(__ci>=__cdns.length){if(typeof __boot=='function')__boot();return}
+ var s=document.createElement('script');s.src=__cdns[__ci++];
+ s.onload=function(){if(typeof __boot=='function')__boot()};
+ s.onerror=__next;document.head.appendChild(s);
+}
+</script>
 <script>
 const C3=document.getElementById('w3');
 const W=640,H=400,T=32,MW=48,MH=40,U=2/T;
@@ -145,7 +154,7 @@ function upd(){
  if(NR&&I()&&S=='play'&&!P.riding)talk(NR);
 }
 
-const THREE_OK=typeof THREE!='undefined';
+var THREE_OK=false;
 let renderer,scene,camera,hemi,sun,lantern,worldGroup=null,gateVFX=null,waterMesh=null,waterGeo=null,waterBase=null,arcMesh=null,pjPool=[],clouds=[],fireflies=null,ffBase=null,sunSpr=null,skyMesh=null;
 const cDay=new THREE.Color('#9fd4ef'),cCave=new THREE.Color('#07070f');
 const cSkyTopD=new THREE.Color('#3d7bd6'),cSkyBotD=new THREE.Color('#cfe8ff'),cSkyTopN=new THREE.Color('#050510'),cSkyBotN=new THREE.Color('#0a0a16');
@@ -498,7 +507,7 @@ function setup3D(){
 }
 function dirRy(){return[Math.PI,Math.PI/2,0,-Math.PI/2][P.dir]}
 function lerpAng(a,b,f){let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return a+d*f}
-const V3=THREE_OK?new THREE.Vector3():null;
+let V3=null;
 function toScreen(px,py,hy){if(!V3)return[0,0,false];V3.set(px*U-48,hy,py*U-40).project(camera);return[(V3.x*.5+.5)*W,(-V3.y*.5+.5)*H,V3.z<1&&Math.abs(V3.x)<1.3&&Math.abs(V3.y)<1.3]}
 function render3D(){
  if(!THREE_OK)return;
@@ -598,20 +607,6 @@ function draw(){
  if(S=='dead'){x.fillStyle='rgba(30,0,10,.75)';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#ff9aa8';x.font='bold 34px Georgia';x.fillText('Les Ombres t’ont vaincue…',W/2,190);x.font='16px Georgia';x.fillStyle='#f4ecd8';x.fillText('Appuie sur E pour te relever à Brumeclair',W/2,230)}
  if(S=='end'){const a=Math.min(1,endT/200);x.fillStyle=`rgba(255,244,200,${a*.85})`;x.fillRect(0,0,W,H);if(endT>150){x.textAlign='center';x.globalAlpha=Math.min(1,(endT-150)/100);x.fillStyle='#4a3216';x.font='bold 44px Georgia';x.fillText('Fin',W/2,170);x.font='italic 17px Georgia';x.fillText('Le Cristal d’Aéris brille de nouveau.',W/2,215);x.fillText('Merci d’avoir joué, Lyra.',W/2,245);if(endT>360)x.fillText('Espace : rejouer',W/2,310);x.globalAlpha=1}}
 }
-setup3D();
-init();
-if(THREE_OK){
- P.m=personMesh('#3f9d5a','#7a4a22',1);
- const sp=new THREE.Group();sp.position.set(.5,.95,0);
- const guard=box(.3,.08,.12,'#d9a441');guard.position.y=0;
- const blade=new THREE.Mesh(new THREE.BoxGeometry(.09,.95,.09),new THREE.MeshPhongMaterial({color:'#e8eef5',shininess:160,specular:'#ffffff'}));blade.position.y=-.55;
- const grip=box(.08,.22,.08,'#5a3b22');grip.position.y=.16;
- sp.add(guard,blade,grip);P.m.add(sp);P.m.userData.sword=sp;
- arcMesh=new THREE.Mesh(new THREE.TorusGeometry(1.7,.07,6,22,2.4),new THREE.MeshBasicMaterial({color:'#dcf6ff',transparent:true,opacity:.6}));
- arcMesh.geometry.rotateX(-Math.PI/2);arcMesh.position.y=.9;arcMesh.visible=false;
- P.m.add(arcMesh);
- scene.add(P.m);
-}
 let fatalMsg=null;
 function err3D(msg,err){fatalMsg=[msg,err];paintErr()}
 function paintErr(){
@@ -625,5 +620,27 @@ function paintErr(){
 if(typeof window!='undefined')window.onerror=function(m,s,l,c,e){try{err3D(m+' (ligne '+l+')',e&&e.stack?e.stack:m)}catch(_){}};
 let last=0,acc=0;
 function loop(ts){try{acc+=Math.min(ts-last,100);last=ts;while(acc>=16.67){upd();for(const k in pr)delete pr[k];acc-=16.67}if(fatalMsg)paintErr();else draw()}catch(e){err3D('Erreur pendant le jeu : '+e.message,e&&e.stack?e.stack:'')}requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
+var __booted=false;
+function __boot(){
+ if(__booted)return;__booted=true;
+ THREE_OK=typeof THREE!='undefined';
+ if(THREE_OK&&!V3)V3=new THREE.Vector3();
+ setup3D();
+ init();
+ if(THREE_OK){
+  P.m=personMesh('#3f9d5a','#7a4a22',1);
+  const sp=new THREE.Group();sp.position.set(.5,.95,0);
+  const guard=box(.3,.08,.12,'#d9a441');guard.position.y=0;
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(.09,.95,.09),new THREE.MeshPhongMaterial({color:'#e8eef5',shininess:160,specular:'#ffffff'}));blade.position.y=-.55;
+  const grip=box(.08,.22,.08,'#5a3b22');grip.position.y=.16;
+  sp.add(guard,blade,grip);P.m.add(sp);P.m.userData.sword=sp;
+  arcMesh=new THREE.Mesh(new THREE.TorusGeometry(1.7,.07,6,22,2.4),new THREE.MeshBasicMaterial({color:'#dcf6ff',transparent:true,opacity:.6}));
+  arcMesh.geometry.rotateX(-Math.PI/2);arcMesh.position.y=.9;arcMesh.visible=false;
+  P.m.add(arcMesh);
+  scene.add(P.m);
+ }
+ requestAnimationFrame(loop);
+}
+__next();
+setTimeout(function(){if(!__booted)err3D('Impossible de charger la bibliothèque 3D après 8 secondes. Vérifiez votre connexion internet, puis rechargez la page (F5).',0)},8000);
 </script></body></html>
