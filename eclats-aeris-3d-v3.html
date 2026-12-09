@@ -25,13 +25,19 @@ button{background:var(--bt);color:var(--bf);border:2px solid #d9a441;border-radi
 <script>
 (function(){
  var d=document.getElementById('diag');
- window.__st=function(s){try{d.innerHTML='Éclats d’Aéris 3D — '+s}catch(e){}}
+ window.__stageTxt='chargement initial';
+ window.__st=function(s){window.__stageTxt=s;try{d.innerHTML='Éclats d’Aéris 3D — '+s}catch(e){}}
  window.__diagFail=function(s){try{d.style.background='#7a1020';d.style.color='#fff';d.style.borderColor='#ff6b6b';d.innerHTML=s}catch(e){}}
  window.__diagHide=function(){try{d.style.display='none'}catch(e){}}
  setTimeout(function(){
-  if(!window.__booted){
-   __diagFail('Le jeu n’a pas démarré après 6 secondes. Causes possibles : JavaScript bloqué par une extension, navigateur trop ancien, ou page en cache. Essayez : rechargez avec Ctrl+F5, désactivez les extensions, ou ouvrez <a style="color:#ffe9a8" href="eclats-test.html">la page de test</a>.');
-  }
+  if(window.__booted)return;
+  var st=window.__stageTxt;
+  try{d.innerHTML='Éclats d’Aéris 3D — toujours en chargement (étape : '+st+')… Si rien ne se passe après 30 secondes, rechargez avec Ctrl+F5.'}catch(e){}
+  setTimeout(function(){
+   if(!window.__booted){
+    __diagFail('Le jeu n’a pas démarré après 25 secondes. Dernière étape atteinte : '+st+'. Causes possibles : connexion internet coupée ou lente, extension qui bloque les scripts (bloqueur de pub), JavaScript désactivé. Rechargez avec Ctrl+F5, désactivez les extensions, ou ouvrez <a style="color:#ffe9a8" href="eclats-test.html">la page de test</a>.');
+   }
+  },19000);
  },6000);
 })();
 </script>
@@ -42,7 +48,11 @@ var __cdns=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
 var __ci=0;
 function __next(){
  if(window.__st)window.__st('Chargement de la bibliothèque 3D (source '+(Math.min(__ci+1,__cdns.length))+'/'+__cdns.length+')…');
- if(__ci>=__cdns.length){if(typeof __boot=='function')__boot();return}
+ if(__ci>=__cdns.length){
+  if(window.__diagFail)window.__diagFail('La bibliothèque 3D n’a pas pu être chargée depuis les 3 serveurs (cdnjs, jsDelivr, unpkg). Vérifiez votre connexion internet, désactivez les bloqueurs de publicité / extensions, puis rechargez la page (Ctrl+F5).');
+  if(typeof __boot=='function')__boot();
+  return;
+ }
  var s=document.createElement('script');s.src=__cdns[__ci++];
  s.onload=function(){if(typeof __boot=='function')__boot()};
  s.onerror=__next;document.head.appendChild(s);
@@ -2296,9 +2306,9 @@ function __boot() {
 __next();
 setTimeout(function () {
   if (!__booted) {
-    err3D('Impossible de charger la bibliothèque 3D après 8 secondes. Vérifiez votre connexion internet, puis rechargez la page (F5).', 0);
-    if (window.__diagFail) window.__diagFail('Bibliothèque 3D non chargée après 8 secondes — vérifiez votre connexion internet puis rechargez (F5).');
+    err3D('Le jeu n’a pas pu démarrer après 30 secondes. Vérifiez votre connexion internet, puis rechargez la page (F5).', 0);
+    if (window.__diagFail) window.__diagFail('Le jeu n’a pas démarré après 30 secondes — vérifiez votre connexion internet puis rechargez (Ctrl+F5).');
   }
-}, 8000);
+}, 30000);
 
 </script></body></html>
