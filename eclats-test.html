@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Test — Éclats d'Aéris 3D</title>
+<style>body{font-family:Georgia,serif;background:#101318;color:#f4ecd8;display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px}
+h1{font-size:22px}ul{list-style:none;padding:0;width:520px;max-width:95vw}
+li{padding:10px 14px;border-radius:8px;margin:6px 0;font-size:16px;background:#1a2030}
+.ok{color:#7fe08f}.ko{color:#ff7b7b}#end{font-size:15px;opacity:.8;text-align:center}</style></head><body>
+<h1>Test de compatibilité — Éclats d'Aéris 3D</h1>
+<ul id="l"></ul><p id="end"></p>
+<script>const l=document.getElementById('l');
+function add(ok,txt){const li=document.createElement('li');li.className=ok?'ok':'ko';li.textContent=(ok?'✔ ':'✘ ')+txt;l.appendChild(li)}
+add(true,'JavaScript : actif');
+add(!!document.createElement('canvas').getContext('2d'),'Canvas 2D : disponible');
+try{const c=document.createElement('canvas');const g=c.getContext('webgl')||c.getContext('experimental-webgl');add(!!g,'WebGL 3D : '+(g?'disponible':'INDISPONIBLE — le jeu ne peut pas s\'afficher'))}catch(e){add(false,'WebGL 3D : ERREUR '+e.message)}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="add(false,'Three.js : échec du chargement — internet ou cdnjs bloqué')"></script>
+<script>
+setTimeout(function(){
+ add(typeof THREE!='undefined','Three.js : '+(typeof THREE!='undefined'?'chargé (version '+THREE.REVISION+')':'NON chargé — internet requis'));
+ if(typeof THREE!='undefined'){try{const r=new THREE.WebGLRenderer();add(true,'Moteur 3D : démarrage réussi');r.dispose()}catch(e){add(false,'Moteur 3D : ERREUR '+e.message)}}
+ const end=document.getElementById('end');
+ const bad=l.querySelectorAll('.ko').length;
+ end.textContent=bad?bad+' problème(s) détecté(s). Faites une capture d\'écran et envoyez-la.':'Tout est bon ! Le jeu devrait fonctionner — re-téléchargez bien la dernière version du jeu.';
+},800);
+</script></body></html>
