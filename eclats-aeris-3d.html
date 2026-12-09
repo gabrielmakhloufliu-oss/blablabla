@@ -19,14 +19,29 @@ p{margin:0;font-size:14px;opacity:.8;text-align:center}
 button{background:var(--bt);color:var(--bf);border:2px solid #d9a441;border-radius:14px;font:bold 15px Georgia,serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #ab button{width:84px;height:84px;border-radius:50%}
 </style></head><body>
-<div id="w3"><canvas id="hud" width="1280" height="800"></canvas></div>
+<div id="w3"><canvas id="hud" width="1280" height="800"></canvas><div id="diag" style="position:absolute;top:10px;left:10px;right:10px;z-index:9;background:rgba(20,26,40,.92);color:#ffe9a8;font:bold 14px Georgia,serif;padding:8px 12px;border-radius:8px;border:1px solid #d9a441;text-align:center">Chargement du jeu…</div></div>
+<noscript><div style="background:#7a1020;color:#fff;font:bold 16px Georgia,serif;padding:14px;text-align:center;max-width:900px;margin:10px auto">JavaScript est désactivé dans votre navigateur : le jeu ne peut pas démarrer. Activez JavaScript puis rechargez la page.</div></noscript>
 <p>Flèches ou ZQSD : bouger · Espace : attaquer · E : parler / conduire / ouvrir · M : son</p>
+<script>
+(function(){
+ var d=document.getElementById('diag');
+ window.__st=function(s){try{d.innerHTML='Éclats d’Aéris 3D — '+s}catch(e){}}
+ window.__diagFail=function(s){try{d.style.background='#7a1020';d.style.color='#fff';d.style.borderColor='#ff6b6b';d.innerHTML=s}catch(e){}}
+ window.__diagHide=function(){try{d.style.display='none'}catch(e){}}
+ setTimeout(function(){
+  if(!window.__booted){
+   __diagFail('Le jeu n’a pas démarré après 6 secondes. Causes possibles : JavaScript bloqué par une extension, navigateur trop ancien, ou page en cache. Essayez : rechargez avec Ctrl+F5, désactivez les extensions, ou ouvrez <a style="color:#ffe9a8" href="eclats-test.html">la page de test</a>.');
+  }
+ },6000);
+})();
+</script>
 <div id="tc"><div id="dp"><span></span><button data-k="arrowup">▲</button><span></span><button data-k="arrowleft">◀</button><span></span><button data-k="arrowright">▶</button><span></span><button data-k="arrowdown">▼</button><span></span></div>
 <div id="ab"><button data-k="e">Parler</button><button data-k=" ">Épée</button></div></div>
 <script>
 var __cdns=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'];
 var __ci=0;
 function __next(){
+ if(window.__st)window.__st('Chargement de la bibliothèque 3D (source '+(Math.min(__ci+1,__cdns.length))+'/'+__cdns.length+')…');
  if(__ci>=__cdns.length){if(typeof __boot=='function')__boot();return}
  var s=document.createElement('script');s.src=__cdns[__ci++];
  s.onload=function(){if(typeof __boot=='function')__boot()};
@@ -465,6 +480,7 @@ function buildWorld(){
 }
 function setup3D(){
  if(!THREE_OK){setTimeout(()=>err3D('Three.js n’a pas pu être chargé (connexion internet requise).',0),300);return}
+ if(window.__st)window.__st('Création du moteur 3D (WebGL)…');
  try{
   renderer=new THREE.WebGLRenderer({antialias:true});
  }catch(e){setTimeout(()=>err3D('WebGL est indisponible ou désactivé dans ce navigateur : '+e.message,0),300);return}
@@ -619,15 +635,18 @@ function paintErr(){
 }
 if(typeof window!='undefined')window.onerror=function(m,s,l,c,e){try{err3D(m+' (ligne '+l+')',e&&e.stack?e.stack:m)}catch(_){}};
 let last=0,acc=0;
-function loop(ts){try{acc+=Math.min(ts-last,100);last=ts;while(acc>=16.67){upd();for(const k in pr)delete pr[k];acc-=16.67}if(fatalMsg)paintErr();else draw()}catch(e){err3D('Erreur pendant le jeu : '+e.message,e&&e.stack?e.stack:'')}requestAnimationFrame(loop)}
+function loop(ts){try{acc+=Math.min(ts-last,100);last=ts;while(acc>=16.67){upd();for(const k in pr)delete pr[k];acc-=16.67}if(fatalMsg)paintErr();else{draw();if(!window.__hid){window.__hid=1;if(window.__diagHide)window.__diagHide()}}}catch(e){err3D('Erreur pendant le jeu : '+e.message,e&&e.stack?e.stack:'')}requestAnimationFrame(loop)}
 var __booted=false;
 function __boot(){
- if(__booted)return;__booted=true;
- THREE_OK=typeof THREE!='undefined';
- if(THREE_OK&&!V3)V3=new THREE.Vector3();
- setup3D();
- init();
- if(THREE_OK){
+ if(__booted)return;__booted=true;window.__booted=true;
+ try{
+  THREE_OK=typeof THREE!='undefined';
+  if(THREE_OK&&window.__st)window.__st('Three.js r'+THREE.REVISION+' chargé — initialisation…');
+  if(THREE_OK&&!V3)V3=new THREE.Vector3();
+  setup3D();
+  if(window.__st)window.__st(THREE_OK?'Monde 3D construit — démarrage du jeu…':'Mode dégradé — démarrage…');
+  init();
+  if(THREE_OK){
   P.m=personMesh('#3f9d5a','#7a4a22',1);
   const sp=new THREE.Group();sp.position.set(.5,.95,0);
   const guard=box(.3,.08,.12,'#d9a441');guard.position.y=0;
@@ -638,9 +657,10 @@ function __boot(){
   arcMesh.geometry.rotateX(-Math.PI/2);arcMesh.position.y=.9;arcMesh.visible=false;
   P.m.add(arcMesh);
   scene.add(P.m);
- }
+  }
+ }catch(e){err3D('Erreur au démarrage : '+e.message,e&&e.stack?e.stack:'');return}
  requestAnimationFrame(loop);
 }
 __next();
-setTimeout(function(){if(!__booted)err3D('Impossible de charger la bibliothèque 3D après 8 secondes. Vérifiez votre connexion internet, puis rechargez la page (F5).',0)},8000);
+setTimeout(function(){if(!__booted){err3D('Impossible de charger la bibliothèque 3D après 8 secondes. Vérifiez votre connexion internet, puis rechargez la page (F5).',0);if(window.__diagFail)window.__diagFail('Bibliothèque 3D non chargée après 8 secondes — vérifiez votre connexion internet puis rechargez (F5).')}},8000);
 </script></body></html>
