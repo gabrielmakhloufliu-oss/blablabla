@@ -455,8 +455,10 @@ function buildWorld(){
  worldGroup.add(fireflies);
 }
 function setup3D(){
- if(!THREE_OK)return;
- renderer=new THREE.WebGLRenderer({antialias:true});
+ if(!THREE_OK){setTimeout(()=>err3D('Three.js n’a pas pu être chargé (connexion internet requise).',0),300);return}
+ try{
+  renderer=new THREE.WebGLRenderer({antialias:true});
+ }catch(e){setTimeout(()=>err3D('WebGL est indisponible ou désactivé dans ce navigateur : '+e.message,0),300);return}
  renderer.setSize(1280,800);renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
@@ -478,10 +480,12 @@ function setup3D(){
   vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec3 vP;uniform vec3 top;uniform vec3 bot;void main(){float hh=clamp(normalize(vP).y*.5+.5,0.,1.);gl_FragColor=vec4(mix(bot,top,pow(hh,.7)),1.);}'});
  skyMesh=new THREE.Mesh(skyGeo,skyMat);scene.add(skyMesh);
- const envScene=new THREE.Scene();
- envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50,16,8),skyMat));
- const pm=new THREE.PMREMGenerator(renderer);
- scene.environment=pm.fromScene(envScene,.05).texture;pm.dispose();
+ try{
+  const envScene=new THREE.Scene();
+  envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50,16,8),skyMat));
+  const pm=new THREE.PMREMGenerator(renderer);
+  scene.environment=pm.fromScene(envScene,.05).texture;pm.dispose();
+ }catch(e){scene.environment=null}
  sunSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
  sunSpr.scale.set(70,70,1);scene.add(sunSpr);
  for(let k=0;k<7;k++){
@@ -608,7 +612,18 @@ if(THREE_OK){
  P.m.add(arcMesh);
  scene.add(P.m);
 }
+let fatalMsg=null;
+function err3D(msg,err){fatalMsg=[msg,err];paintErr()}
+function paintErr(){
+ const msg=fatalMsg[0],err=fatalMsg[1];
+ x.fillStyle='rgba(0,0,0,.92)';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#ff6b6b';x.font='bold 18px Georgia';x.fillText('Erreur : le rendu 3D s’est arrêté',W/2,120);
+ x.fillStyle='#f4ecd8';x.font='13px Georgia';
+ wrap(msg,560).forEach((ln,i)=>x.fillText(ln,W/2,160+i*20));
+ if(err)x.fillStyle='#9aa4b5',x.font='11px monospace',wrap(String(err).slice(0,300),560).forEach((ln,i)=>x.fillText(ln,W/2,240+i*16));
+ x.fillStyle='#ffd166';x.font='13px Georgia';x.fillText('Faites une capture d’écran de ce message et envoyez-la moi.',W/2,H-60);
+}
+if(typeof window!='undefined')window.onerror=function(m,s,l,c,e){try{err3D(m+' (ligne '+l+')',e&&e.stack?e.stack:m)}catch(_){}};
 let last=0,acc=0;
-function loop(ts){acc+=Math.min(ts-last,100);last=ts;while(acc>=16.67){upd();for(const k in pr)delete pr[k];acc-=16.67}draw();requestAnimationFrame(loop)}
+function loop(ts){try{acc+=Math.min(ts-last,100);last=ts;while(acc>=16.67){upd();for(const k in pr)delete pr[k];acc-=16.67}if(fatalMsg)paintErr();else draw()}catch(e){err3D('Erreur pendant le jeu : '+e.message,e&&e.stack?e.stack:'')}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script></body></html>
