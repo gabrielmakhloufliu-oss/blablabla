@@ -561,7 +561,7 @@ function render3D(){
  }
  E.forEach(e=>{
   if(e.dead){if(e.m)e.m.visible=false;return}
-  if(!e.m){e.m=e.t=='slime'?makeSlime():e.t=='bat'?makeBat():makeBoss();scene.add(e.m)}
+  if(!e.m){e.m=e.t=='slime'?makeSlime():e.t=='bat'?makeBat():e.t=='golem'?makeGolem():makeBoss();scene.add(e.m)}
   e.m.visible=true;
   const gy=terrainH(e.x,e.y);
   e.m.position.set(e.x*U-48,e.t=='bat'?gy+.4+Math.sin(t/5+e.id)*.15:e.t=='boss'?gy+.2+Math.sin(t/10)*.15:gy,e.y*U-40);
