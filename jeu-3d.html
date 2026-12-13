@@ -659,7 +659,7 @@ eauMat.envMap=cubeRT.texture;eauMat.envMapIntensity=0.9;
 
 /* ============ VOITURE : PORSCHE 911 ============ */
 var carG=new THREE.Group();
-var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[]};
+var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT:0};
 (function(){
  var mCar=new THREE.MeshStandardMaterial({color:0xd5001c,metalness:0.85,roughness:0.15});
  var mCarF=new THREE.MeshStandardMaterial({color:0x14161a,metalness:0.8,roughness:0.3});
@@ -797,6 +797,32 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[]};
  var cone1=new THREE.Mesh(coneG,coneMat);cone1.position.set(-0.62,0.8,2.1);cone1.name='coneLum';carG.add(cone1);
  var cone2=new THREE.Mesh(coneG,coneMat);cone2.position.set(0.62,0.8,2.1);cone2.name='coneLum';carG.add(cone2);
  car.cones=[cone1,cone2];
+ var trouEx1=new THREE.Mesh(new THREE.CircleGeometry(0.05,10),new THREE.MeshBasicMaterial({color:0x090909}));
+ trouEx1.position.set(-0.38,0.34,-2.425);trouEx1.rotation.y=Math.PI;carG.add(trouEx1);
+ var trouEx2=trouEx1.clone();trouEx2.position.x=0.38;carG.add(trouEx2);
+ var tbl=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.045,0.03),new THREE.MeshBasicMaterial({color:0x881b1b}));
+ tbl.position.set(0,1.05,-2.02);carG.add(tbl);
+ var rf1=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.055,0.02),new THREE.MeshBasicMaterial({color:0x7a1515}));
+ rf1.position.set(-0.72,0.5,-2.42);carG.add(rf1);
+ var rf2=rf1.clone();rf2.position.x=0.72;carG.add(rf2);
+ var afn=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.14,6),mCarF);
+ afn.position.set(0.85,0.97,-1.9);afn.rotation.x=-0.3;carG.add(afn);
+ var fu9=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.02,12),mJante);
+ fu9.rotation.z=Math.PI/2;fu9.position.set(-1.03,0.75,-1.15);carG.add(fu9);
+ var mBadge9=new THREE.MeshStandardMaterial({color:0xd9a441,metalness:1,roughness:0.25});
+ var b9a=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.05,0.18),mBadge9);
+ b9a.position.set(-1.045,0.7,-1.55);carG.add(b9a);
+ var b9b=b9a.clone();b9b.position.x=1.045;carG.add(b9b);
+ var mFl1=new THREE.MeshBasicMaterial({color:0xff7a1e,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+ var mFl2=new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+ var gFl=new THREE.ConeGeometry(0.055,0.42,8);gFl.rotateX(-Math.PI/2);gFl.translate(0,0,-0.21);
+ var flA=new THREE.Mesh(gFl,mFl1);flA.position.set(-0.38,0.34,-2.42);flA.userData={s0:1};flA.name='coneLum';flA.visible=false;carG.add(flA);
+ var flB=flA.clone();flB.position.x=0.38;carG.add(flB);
+ var flA2=new THREE.Mesh(gFl,mFl2);flA2.position.set(-0.38,0.34,-2.42);flA2.scale.setScalar(0.55);flA2.userData={s0:0.55};flA2.name='coneLum';flA2.visible=false;carG.add(flA2);
+ var flB2=flA2.clone();flB2.position.x=0.38;carG.add(flB2);
+ car.flammes=[flA,flB,flA2,flB2];
+ var lumFl=new THREE.PointLight(0xff7a1e,0,6,2);lumFl.position.set(0,0.45,-2.7);carG.add(lumFl);
+ car.lumFlamme=lumFl;
  scene.add(carG);
  carG.traverse(function(o){
   if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){o.material.envMap=cubeRT.texture;o.material.envMapIntensity=0.9}
@@ -1321,6 +1347,8 @@ function majVoiture(dt){
    carG.children[1].material.color.set(0x14161a);
    toast('Nouvelle Porsche 911 livrée au camp !');majBarres();
   }
+  if(car.flammes)for(var fm0=0;fm0<car.flammes.length;fm0++)car.flammes[fm0].visible=false;
+  if(car.lumFlamme)car.lumFlamme.intensity=0;
   carG.position.set(car.x,hauteur(car.x,car.z),car.z);
   sMoteur(0);
   return;
@@ -1414,6 +1442,18 @@ function majVoiture(dt){
  if(enV&&Math.abs(car.speed)>13&&Math.random()<dt*22){
   particule(poolN,car.x-fx*2.2+rand(-0.8,0.8),hauteur(car.x,car.z)+0.3,car.z-fz*2.2+rand(-0.8,0.8),rand(-1,1),rand(0.5,2),rand(-1,1),rand(0.5,1.2),0.55,0.48,0.36,-0.5);
  }
+ var acc9=(touches.KeyW||touches.ArrowUp)?1:0;
+ var vA9=Math.abs(car.speed);
+ if(enV&&acc9&&vA9>0.5&&Math.random()<dt*26)car.flammeT=0.15;
+ else if(enV&&!acc9&&!rc&&vA9>22&&Math.random()<dt*8)car.flammeT=0.1;
+ car.flammeT=Math.max(0,car.flammeT-dt);
+ var fl9=car.flammeT>0?1:0;
+ if(car.flammes){for(var fi9=0;fi9<car.flammes.length;fi9++){var fm9=car.flammes[fi9];
+  fm9.visible=(fl9===1);
+  if(fl9){var s9=fm9.userData.s0;fm9.scale.set(s9*(0.85+Math.random()*0.35),s9*(0.75+Math.random()*0.85),s9*(0.85+Math.random()*0.35));}
+ }}
+ if(car.lumFlamme)car.lumFlamme.intensity=fl9*(1.4+Math.random()*1.4);
+ if(car.mFeuAr)car.mFeuAr.color.setHex((enV&&fr)?0xff2a1a:0x551111);
  if(enV)sMoteur(clamp(Math.abs(car.speed)/89,0.08,1));else if(engGain)engGain.gain.value=0;
  if(car.hp<30&&Math.random()<dt*6)fumee(car.x+fx*1.5,hauteur(car.x,car.z)+1.4,car.z+fz*1.5,1,true);
  if(enV&&dist2(car.x,car.z,CAMP.x,CAMP.z)<196&&car.hp<100){car.hp=Math.min(100,car.hp+7*dt);majBarres()}
