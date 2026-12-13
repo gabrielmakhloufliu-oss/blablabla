@@ -707,6 +707,115 @@ var feuLum=new THREE.PointLight(0xff8830,1.2,26,2);feuLum.position.set(3,hauteur
  obstacles.push({x:6,z:2,r:1.2,arbre:false});
  obstacles.push({x:7.2,z:3.4,r:1.2,arbre:false});
 })();
+/* ============ BASE FORTIFIEE : dalle metal, remparts, avions de chasse ============ */
+(function(){
+ var hb=hauteur(0,0);
+ var mMetal=new THREE.MeshPhysicalMaterial({color:0x5f666e,metalness:0.85,roughness:0.42,clearcoat:0.3,clearcoatRoughness:0.3});
+ var mMetalC=new THREE.MeshStandardMaterial({color:0x83898f,metalness:0.8,roughness:0.5});
+ var mBeton=new THREE.MeshStandardMaterial({color:0x777a7e,roughness:0.92});
+ var mAsph=new THREE.MeshStandardMaterial({color:0x3c3f43,roughness:0.95});
+ var mRouille=new THREE.MeshStandardMaterial({color:0x6e4a30,metalness:0.6,roughness:0.7});
+ var mVert=new THREE.MeshStandardMaterial({color:0x4a5c42,metalness:0.55,roughness:0.6});
+ /* Dalle de beton : couvre l'eau et unifie le sol de la base */
+ var dalle=new THREE.Mesh(new THREE.CylinderGeometry(33,33,0.22,44),mBeton);
+ dalle.position.set(0,hb+0.02,0);dalle.receiveShadow=true;scene.add(dalle);
+ var jupe=new THREE.Mesh(new THREE.CylinderGeometry(36,37,1.1,44),new THREE.MeshStandardMaterial({color:0x63665f,roughness:0.95}));
+ jupe.position.set(0,hb-0.5,0);jupe.receiveShadow=true;scene.add(jupe);
+ /* Rempart metallique avec 4 portes (une par route de nid) */
+ var PORTES=[Math.atan2(420,170),Math.atan2(-450,-200),Math.atan2(230,-480),Math.atan2(-210,450)];
+ function distAngle(a,b){var d=Math.abs(a-b)%(Math.PI*2);return d>Math.PI?Math.PI*2-d:d}
+ var REMP=27;
+ for(var wi=0;wi<24;wi++){
+  var wa=wi/24*Math.PI*2;
+  var gate=false;
+  for(var gi=0;gi<PORTES.length;gi++)if(distAngle(wa,PORTES[gi])<0.30)gate=true;
+  if(gate)continue;
+  var wx=Math.sin(wa)*REMP,wz=Math.cos(wa)*REMP;
+  var mur=new THREE.Mesh(new THREE.BoxGeometry(6.8,3.4,0.75),mMetal);
+  mur.position.set(wx,hb+1.75,wz);mur.rotation.y=wa;mur.castShadow=true;mur.receiveShadow=true;scene.add(mur);
+  var rail=new THREE.Mesh(new THREE.BoxGeometry(6.8,0.16,0.95),mMetalC);
+  rail.position.set(wx,hb+3.5,wz);rail.rotation.y=wa;scene.add(rail);
+  obstacles.push({x:wx,z:wz,r:3.1,arbre:false});
+ }
+ /* Poteaux d'angle aux portes */
+ for(var pi=0;pi<PORTES.length;pi++){
+  for(var cote=-1;cote<=1;cote+=2){
+   var pa=PORTES[pi]+cote*0.34;
+   var pxx=Math.sin(pa)*REMP,pzz=Math.cos(pa)*REMP;
+   var pot=new THREE.Mesh(new THREE.BoxGeometry(0.8,4.6,0.8),mMetalC);
+   pot.position.set(pxx,hb+2.3,pzz);pot.rotation.y=pa;pot.castShadow=true;scene.add(pot);
+   var lampe=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,8),new THREE.MeshBasicMaterial({color:0xffe9a8}));
+   lampe.position.set(pxx,hb+4.75,pzz);scene.add(lampe);
+   obstacles.push({x:pxx,z:pzz,r:1.0,arbre:false});
+  }
+ }
+ /* Tours de garde metalliques */
+ var TOURS=[Math.atan2(1,0),Math.atan2(-1,0),Math.atan2(0,1),Math.atan2(0,-1)];
+ for(var ti=0;ti<TOURS.length;ti++){
+  var ta=TOURS[ti]+0.5;
+  var tx=Math.sin(ta)*30,tz=Math.cos(ta)*30;
+  var th=7.5;
+  var pied1=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.3,th,8),mMetal);
+  pied1.position.set(tx-0.9,hb+th/2,tz);pied1.rotation.z=0.09;pied1.castShadow=true;scene.add(pied1);
+  var pied2=pied1.clone();pied2.position.x=tx+0.9;pied2.rotation.z=-0.09;scene.add(pied2);
+  var cab=new THREE.Mesh(new THREE.BoxGeometry(3.4,2.2,3.4),mMetal);
+  cab.position.set(tx,hb+th+1.1,tz);cab.castShadow=true;scene.add(cab);
+  var toit=new THREE.Mesh(new THREE.ConeGeometry(2.7,1.2,4),mMetalC);
+  toit.position.set(tx,hb+th+2.8,tz);toit.rotation.y=Math.PI/4;scene.add(toit);
+  var fen=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.9,0.1),new THREE.MeshStandardMaterial({color:0x18242e,metalness:0.9,roughness:0.1}));
+  fen.position.set(tx,hb+th+1.2,tz+1.7);scene.add(fen);
+  obstacles.push({x:tx,z:tz,r:2.4,arbre:false});
+ }
+ /* Containers militaires */
+ var conts=[[10,6,0.4,mVert],[-11,7,1.2,mRouille],[8,-9,-0.5,mMetalC]];
+ for(var ci=0;ci<conts.length;ci++){
+  var cc=conts[ci];
+  var cont=new THREE.Mesh(new THREE.BoxGeometry(5.2,2.4,2.4),cc[3]);
+  cont.position.set(cc[0],hb+1.2,cc[1]);cont.rotation.y=cc[2];cont.castShadow=true;cont.receiveShadow=true;scene.add(cont);
+  obstacles.push({x:cc[0],z:cc[1],r:2.9,arbre:false});
+ }
+ /* === AVIONS DE CHASSE === */
+ var tarmac=new THREE.Mesh(new THREE.CylinderGeometry(11,11,0.1,36),mAsph);
+ tarmac.position.set(14,hb+0.16,-14);tarmac.receiveShadow=true;scene.add(tarmac);
+ var linge=new THREE.Mesh(new THREE.RingGeometry(9.4,9.8,40),new THREE.MeshBasicMaterial({color:0xd8d8c8,side:THREE.DoubleSide}));
+ linge.rotation.x=-Math.PI/2;linge.position.set(14,hb+0.24,-14);scene.add(linge);
+ function avionChasse(x,z,ang){
+  var g=new THREE.Group();
+  var mF=new THREE.MeshPhysicalMaterial({color:0x8f97a2,metalness:0.88,roughness:0.3,clearcoat:0.7,clearcoatRoughness:0.18});
+  var fus=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.85,6.4,12),mF);
+  fus.rotation.x=Math.PI/2;fus.position.y=1.5;fus.castShadow=true;g.add(fus);
+  var nez=new THREE.Mesh(new THREE.ConeGeometry(0.55,2.4,12),mF);
+  nez.rotation.x=-Math.PI/2;nez.position.set(0,1.5,4.35);nez.castShadow=true;g.add(nez);
+  var ver=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,9),new THREE.MeshPhysicalMaterial({color:0x18242e,metalness:0.95,roughness:0.06,clearcoat:1.0,clearcoatRoughness:0.05}));
+  ver.scale.set(0.95,0.7,1.9);ver.position.set(0,1.95,1.9);g.add(ver);
+  var aG=new THREE.Mesh(new THREE.BoxGeometry(4.1,0.15,2.5),mF);
+  aG.position.set(-2.15,1.32,-0.9);aG.rotation.y=0.45;aG.castShadow=true;g.add(aG);
+  var aD=aG.clone();aD.position.x=2.15;aD.rotation.y=-0.45;g.add(aD);
+  var derive=new THREE.Mesh(new THREE.BoxGeometry(0.13,1.7,1.5),mF);
+  derive.position.set(0,2.4,-2.7);derive.rotation.x=0.28;derive.castShadow=true;g.add(derive);
+  var stG=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.1,0.9),mF);
+  stG.position.set(-0.85,1.85,-2.75);stG.rotation.y=0.5;g.add(stG);
+  var stD=stG.clone();stD.position.x=0.85;stD.rotation.y=-0.5;g.add(stD);
+  var tuy=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.46,0.6,12),new THREE.MeshStandardMaterial({color:0x24262a,metalness:0.9,roughness:0.35}));
+  tuy.rotation.x=Math.PI/2;tuy.position.set(0,1.5,-3.5);g.add(tuy);
+  var buse=new THREE.Mesh(new THREE.CircleGeometry(0.4,12),new THREE.MeshBasicMaterial({color:0x552a14}));
+  buse.position.set(0,1.5,-3.81);buse.rotation.y=Math.PI;g.add(buse);
+  var rG=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.5,6),mMetalC);
+  rG.position.set(-0.7,0.35,2.6);g.add(rG);
+  var rA=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.5,6),mMetalC);
+  rA.position.set(0.7,0.35,2.6);g.add(rA);
+  var rT=rG.clone();rT.position.set(0,0.35,-2.2);g.add(rT);
+  var cocarde=new THREE.Mesh(new THREE.CircleGeometry(0.34,14),new THREE.MeshBasicMaterial({color:0x22335e}));
+  cocarde.position.set(-2.15,1.41,-0.9);cocarde.rotation.x=-Math.PI/2;cocarde.rotation.z=0.45;g.add(cocarde);
+  var cocarde2=cocarde.clone();cocarde2.position.x=2.15;cocarde2.rotation.z=-0.45;g.add(cocarde2);
+  g.position.set(x,hb,z);g.rotation.y=ang;scene.add(g);
+  obstacles.push({x:x,z:z,r:3.6,arbre:false});
+ }
+ avionChasse(11,-11,2.65);
+ avionChasse(17,-16,2.75);
+ avionChasse(-3,-18,-2.9);
+})();
+
 /* Tour Noire */
 var TOUR={x:-420,z:300};
 (function(){
