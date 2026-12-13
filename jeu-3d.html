@@ -697,6 +697,7 @@ function majFumee(dt){
 
 /* ============ CAMP & TOUR ============ */
 var CAMP={x:0,z:0};
+var ZONE_SAFE=220;
 var feuLum=new THREE.PointLight(0xff8830,1.2,26,2);feuLum.position.set(3,hauteur(3,-2)+1.4,-2);scene.add(feuLum);
 (function(){
  var h0=hauteur(3,-2);
@@ -2200,8 +2201,9 @@ function majMonstres(dt){
   var T=m.type;
   var tx=px2(),tz=pz2();
   var d=Math.sqrt(dist2(m.x,m.z,tx,tz));
+  var joueurSafe=dist2(tx,tz,CAMP.x,CAMP.z)<ZONE_SAFE*ZONE_SAFE;
   var mvx=0,mvz=0,vit=0;
-  if(d<70||m.provoque){
+  if((d<70||m.provoque)&&!joueurSafe){
    if(d>0.5){mvx=(tx-m.x)/d;mvz=(tz-m.z)/d}
    vit=T.speed*(m.boss&&m.hp<m.hpMax*0.35?1.45:1);
   }else{
@@ -2211,7 +2213,8 @@ function majMonstres(dt){
   }
   if(vit>0){
    var nx2=m.x+mvx*vit*dt,nz2=m.z+mvz*vit*dt;
-   if(hauteur(nx2,nz2)>-1.6){m.x=clamp(nx2,-DEMI+25,DEMI-25);m.z=clamp(nz2,-DEMI+25,DEMI-25)}
+   if(dist2(nx2,nz2,CAMP.x,CAMP.z)<ZONE_SAFE*ZONE_SAFE){m.capT=0;vit=0}
+   else if(hauteur(nx2,nz2)>-1.6){m.x=clamp(nx2,-DEMI+25,DEMI-25);m.z=clamp(nz2,-DEMI+25,DEMI-25)}
    else m.capT=0;
   }
   var h=hauteur(m.x,m.z);
@@ -2275,7 +2278,7 @@ function majAmbient(dt){
   if(monstres.length<9){
    var a=Math.random()*Math.PI*2,r2=rand(80,120);
    var x=px2()+Math.cos(a)*r2,z=pz2()+Math.sin(a)*r2;
-   if(Math.abs(x)<DEMI-30&&Math.abs(z)<DEMI-30&&hauteur(x,z)>-1.5&&dist2(x,z,CAMP.x,CAMP.z)>3600){
+   if(Math.abs(x)<DEMI-30&&Math.abs(z)<DEMI-30&&hauteur(x,z)>-1.5&&dist2(x,z,CAMP.x,CAMP.z)>ZONE_SAFE*ZONE_SAFE){
     creerMonstre(typeAlea(),x,z);
    }
   }
