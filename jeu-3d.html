@@ -38,6 +38,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 .ecran h1{font-size:44px;margin:0;color:#f0c560;text-shadow:0 4px 24px rgba(0,0,0,.7);letter-spacing:.04em}
 .ecran p{max-width:640px;line-height:1.65;margin:0;opacity:.92}
 .ecran .touche{color:#ffe9a8;font-weight:bold}
+.ecran input[type=range]{pointer-events:auto;accent-color:#d9a441;width:180px;vertical-align:middle}
 .ecran button{pointer-events:auto;background:#2a3a26;color:#ffe9a8;border:2px solid #d9a441;border-radius:14px;font:bold 20px Georgia,serif;padding:12px 38px;cursor:pointer}
 .ecran button:hover{background:#3a4e34}
 #fin{display:none}
@@ -66,6 +67,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
  <h1>LA DERNIÈRE ROUTE 3D</h1>
  <p>Les Terres Mutées sont envahies de créatures sorties de leurs nids. Votre 4x4 est votre meilleure arme : <span class="touche">écrasez-les à pleine vitesse</span>, ou descendez et <span class="touche">tirez à la carabine</span>. Détruisez les <b>4 nids</b>, puis affrontez <b>Gorgath</b> à la Tour Noire.<br><br>
  <span class="touche">ZQSD / WASD</span> conduire · <span class="touche">E</span> monter / descendre · <span class="touche">Souris</span> viser · <span class="touche">Clic</span> tirer · <span class="touche">R</span> recharger · <span class="touche">1-4</span> changer d'arme · <span class="touche">Clic droit</span> viser · <span class="touche">Maj</span> sprinter · <span class="touche">Espace</span> sauter (à pied) · <span class="touche">M</span> son</p>
+ <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><span style="font-size:14px">Sensibilité souris :</span><input id="sensi" type="range" min="20" max="200" value="100"><span id="sensiVal" style="font-size:14px;min-width:44px;text-align:left">1.0x</span></div>
  <button id="jouer">JOUER</button>
 </div>
 <div class="ecran" id="fin">
@@ -310,6 +312,7 @@ function majEau(){
 /* ============ DÉCOR : arbres, rochers, ruines ============ */
 var obstacles=[];
 var mTronc=new THREE.MeshStandardMaterial({color:0x5a4630,roughness:0.9});
+var mTronc2=new THREE.MeshStandardMaterial({color:0x6e5a40,roughness:0.9});
 var mFeuill1=new THREE.MeshStandardMaterial({color:0x2e5426,roughness:0.9});
 var mFeuill2=new THREE.MeshStandardMaterial({color:0x3f6428,roughness:0.9});
 var mRoche=new THREE.MeshStandardMaterial({color:0x77706a,roughness:0.95});
@@ -318,7 +321,10 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
  var N=340,dummy=new THREE.Object3D();
  var gT=new THREE.CylinderGeometry(0.45,0.7,5,7);gT.translate(0,2.5,0);
  var gF=new THREE.ConeGeometry(3.1,7.5,8);gF.translate(0,7.6,0);
- var iTr=new THREE.InstancedMesh(gT,mTronc,N),iFe=new THREE.InstancedMesh(gF,mFeuill1,N),iFe2=new THREE.InstancedMesh(gF,mFeuill2,N);
+ var gF2=new THREE.ConeGeometry(2.0,4.6,8);gF2.translate(0,11.2,0);
+ var iTr=new THREE.InstancedMesh(gT,mTronc,N),iTr2=new THREE.InstancedMesh(gT,mTronc2,N);
+ var iFe=new THREE.InstancedMesh(gF,mFeuill1,N),iFe2=new THREE.InstancedMesh(gF,mFeuill2,N);
+ var iFe3=new THREE.InstancedMesh(gF2,mFeuill1,N),iFe4=new THREE.InstancedMesh(gF2,mFeuill2,N);
  var k=0,essais=0;
  while(k<N&&essais<N*16){essais++;
   var x=rand(-DEMI+40,DEMI-40),z=rand(-DEMI+40,DEMI-40);
@@ -327,16 +333,17 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
   var s=rand(0.7,1.6);
   dummy.position.set(x,h,z);dummy.scale.set(s,s*rand(0.9,1.25),s);
   dummy.rotation.y=Math.random()*Math.PI*2;dummy.updateMatrix();
-  iTr.setMatrixAt(k,dummy.matrix);
+  ((k%3===0)?iTr2:iTr).setMatrixAt(k,dummy.matrix);
   ((k%2===0)?iFe:iFe2).setMatrixAt(k,dummy.matrix);
+  ((k%2===0)?iFe3:iFe4).setMatrixAt(k,dummy.matrix);
   obstacles.push({x:x,z:z,r:1.1*s,arbre:true});
   k++;
  }
  dummy.scale.set(0.0001,0.0001,0.0001);dummy.position.set(0,-999,0);dummy.rotation.set(0,0,0);dummy.updateMatrix();
- for(var u=k;u<N;u++){iTr.setMatrixAt(u,dummy.matrix);iFe.setMatrixAt(u,dummy.matrix);iFe2.setMatrixAt(u,dummy.matrix)}
- iTr.count=k;iFe.count=k;iFe2.count=k;
- iTr.castShadow=true;iFe.castShadow=true;iFe2.castShadow=true;
- scene.add(iTr);scene.add(iFe);scene.add(iFe2);
+ for(var u=k;u<N;u++){iTr.setMatrixAt(u,dummy.matrix);iTr2.setMatrixAt(u,dummy.matrix);iFe.setMatrixAt(u,dummy.matrix);iFe2.setMatrixAt(u,dummy.matrix);iFe3.setMatrixAt(u,dummy.matrix);iFe4.setMatrixAt(u,dummy.matrix)}
+ iTr.count=k;iTr2.count=k;iFe.count=k;iFe2.count=k;iFe3.count=k;iFe4.count=k;
+ iTr.castShadow=true;iTr2.castShadow=true;iFe.castShadow=true;iFe2.castShadow=true;iFe3.castShadow=true;iFe4.castShadow=true;
+ scene.add(iTr);scene.add(iTr2);scene.add(iFe);scene.add(iFe2);scene.add(iFe3);scene.add(iFe4);
 })();
 /* Rochers */
 (function(){
@@ -352,6 +359,22 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
   obstacles.push({x:x,z:z,r:s*0.85,arbre:false});
   k++;
  }
+ im.count=k;im.castShadow=true;im.receiveShadow=true;scene.add(im);
+})();
+/* Buissons */
+(function(){
+ var N=220,g=new THREE.IcosahedronGeometry(0.9,0),dummy=new THREE.Object3D();
+ var im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0x3e5c2a,roughness:0.95}),N);
+ var k=0,ess=0;
+ while(k<N&&ess<N*10){ess++;
+  var x=rand(-DEMI+30,DEMI-30),z=rand(-DEMI+30,DEMI-30);
+  if(!solLibre(x,z))continue;var h=hauteur(x,z);if(h<-0.5||h>30)continue;
+  dummy.position.set(x,h+0.3,z);dummy.scale.set(rand(0.7,1.8),rand(0.5,1.1),rand(0.7,1.8));
+  dummy.rotation.y=Math.random()*Math.PI;dummy.updateMatrix();
+  im.setMatrixAt(k,dummy.matrix);k++;
+ }
+ dummy.scale.setScalar(0.0001);dummy.position.set(0,-999,0);dummy.updateMatrix();
+ for(var u=k;u<N;u++)im.setMatrixAt(u,dummy.matrix);
  im.count=k;im.castShadow=true;im.receiveShadow=true;scene.add(im);
 })();
 
@@ -512,6 +535,21 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[]};
  fa1.position.set(-0.75,0.95,-2.32);carG.add(fa1);
  var fa2=fa1.clone();fa2.position.x=0.75;carG.add(fa2);
  car.mFeuAr=mFeuAr;
+ var bv1=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.15,6),mJante);bv1.position.set(-0.7,1.1,2.58);carG.add(bv1);
+ var bv2=bv1.clone();bv2.position.x=0.7;carG.add(bv2);
+ var bh1=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.55,6),mJante);bh1.rotation.z=Math.PI/2;bh1.position.set(0,1.62,2.58);carG.add(bh1);
+ var bh2=bh1.clone();bh2.position.y=0.72;carG.add(bh2);
+ var sn1=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,1.2,8),mDetail);sn1.position.set(1.15,2.0,-0.85);carG.add(sn1);
+ var sn2=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.07,0.35,8),mDetail);sn2.rotation.x=0.5;sn2.position.set(1.15,2.62,-0.85);carG.add(sn2);
+ var jerry=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.45,0.2),new THREE.MeshStandardMaterial({color:0x8a2a22,roughness:0.6,metalness:0.3}));
+ jerry.position.set(0.45,2.4,-0.35);jerry.castShadow=true;carG.add(jerry);
+ var sac=new THREE.Mesh(new THREE.SphereGeometry(0.4,8,6),new THREE.MeshStandardMaterial({color:0x5a4a30,roughness:0.95}));
+ sac.scale.set(1,0.7,1.3);sac.position.set(-0.45,2.35,-0.3);sac.castShadow=true;carG.add(sac);
+ var mBrou=new THREE.MeshBasicMaterial({color:0xffe9a0});
+ var bl1=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.1,0.06,8),mBrou);bl1.rotation.x=Math.PI/2;bl1.position.set(-0.85,0.5,2.42);carG.add(bl1);
+ var bl2=bl1.clone();bl2.position.x=0.85;carG.add(bl2);
+ var bande=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.02,1.0),new THREE.MeshStandardMaterial({color:0x111318,roughness:0.5,metalness:0.4}));
+ bande.position.set(0,1.385,1.85);carG.add(bande);
  var mPhare=new THREE.MeshBasicMaterial({color:0xfff2c0});
  var phG=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),mPhare);phG.position.set(-0.75,0.95,2.32);carG.add(phG);
  var phD=phG.clone();phD.position.x=0.75;carG.add(phD);
@@ -647,8 +685,11 @@ function changerArme(i){
 var TYPES=[
  {nom:'Griffeur',hp:70,speed:7.6,dmg:9,r:1.0,couleur:0x7a3b8f,melee:true},
  {nom:'Cracheur',hp:55,speed:5.4,dmg:8,r:0.95,couleur:0x5f8f3a,ranged:true},
- {nom:'Colosse',hp:260,speed:4.6,dmg:22,r:1.9,couleur:0x8f5a2e,melee:true}
+ {nom:'Colosse',hp:260,speed:4.6,dmg:22,r:1.9,couleur:0x8f5a2e,melee:true},
+ {nom:'Coureur',hp:45,speed:11.5,dmg:6,r:0.75,couleur:0xb5722a,melee:true},
+ {nom:'Golem',hp:420,speed:3.6,dmg:28,r:2.4,couleur:0x556270,melee:true}
 ];
+function typeAlea(){var r=Math.random();return (r<0.12)?TYPES[2]:(r<0.30)?TYPES[3]:(r<0.37)?TYPES[4]:TYPES[Math.floor(Math.random()*2)];}
 var BOSS_TYPE={nom:'Gorgath',hp:1500,speed:7.0,dmg:30,r:3.1,couleur:0x241032,boss:true};
 var monstres=[],tues=0;
 function creerMonstre(T,x,z){
@@ -900,7 +941,7 @@ window.addEventListener('keydown',function(e){
  if(e.code==='Digit4')changerArme(3);
 });
 window.addEventListener('keyup',function(e){touches[e.code]=false});
-var dragLook=false,visee=false;
+var dragLook=false,visee=false,sensiMul=1;
 canvas.addEventListener('mousedown',function(e){
  if(etat!=='jeu')return;
  if(e.button===2){visee=true;return}
@@ -910,10 +951,12 @@ canvas.addEventListener('mousedown',function(e){
  }
 });
 canvas.addEventListener('contextmenu',function(e){e.preventDefault()});
+var elSensi=document.getElementById('sensi');
+elSensi.addEventListener('input',function(){sensiMul=elSensi.value/100;document.getElementById('sensiVal').innerHTML=sensiMul.toFixed(1)+'x'});
 window.addEventListener('mouseup',function(e){tirHold=false;dragLook=false;if(e.button===2)visee=false});
 window.addEventListener('mousemove',function(e){
  if((document.pointerLockElement===canvas||dragLook)&&joueur.vivant&&!joueur.enVoiture){
-  var sens=visee?0.0011:0.0023;
+  var sens=(visee?0.0011:0.0023)*sensiMul;
   joueur.yaw-=e.movementX*sens;
   joueur.pitch=clamp(joueur.pitch-e.movementY*sens,-1.35,1.35);
  }
@@ -1167,7 +1210,7 @@ function majNests(dt){
   if(n.cd<=0&&monstres.length<16){
    n.cd=rand(3.2,4.6);
    var a=Math.random()*Math.PI*2,r2=rand(5,9);
-   var T=(Math.random()<0.2)?TYPES[2]:TYPES[Math.floor(Math.random()*2)];
+   var T=typeAlea();
    var m=creerMonstre(T,n.x+Math.cos(a)*r2,n.z+Math.sin(a)*r2);
    if(dist2(m.x,m.z,px2(),pz2())<4900)m.provoque=true;
   }
@@ -1182,7 +1225,7 @@ function majAmbient(dt){
    var a=Math.random()*Math.PI*2,r2=rand(80,120);
    var x=px2()+Math.cos(a)*r2,z=pz2()+Math.sin(a)*r2;
    if(Math.abs(x)<DEMI-30&&Math.abs(z)<DEMI-30&&hauteur(x,z)>-1.5&&dist2(x,z,CAMP.x,CAMP.z)>3600){
-    creerMonstre(TYPES[Math.floor(Math.random()*2)],x,z);
+    creerMonstre(typeAlea(),x,z);
    }
   }
  }
@@ -1308,6 +1351,7 @@ majObjectif();majMun();majBarres();majArme();
 diag.innerHTML='La Dernière Route 3D — prête !';
 document.getElementById('jouer').addEventListener('click',function(){
  initAudio();
+ sensiMul=parseFloat(document.getElementById('sensi').value)/100;
  etat='jeu';joue=true;
  document.getElementById('debut').style.display='none';
  diag.style.display='none';
