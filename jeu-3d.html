@@ -190,7 +190,7 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
+renderer.toneMappingExposure=1.18;
 var scene=new THREE.Scene();
 scene.fog=new THREE.FogExp2(0x9db4c8,0.00115);
 var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,3200);
@@ -222,7 +222,7 @@ scene.add(cubeCam);
 var tCube=0.5;
 
 /* ============ LUMIÈRES ============ */
-var hemi=new THREE.HemisphereLight(0xbfd8ff,0x3a4632,0.55);scene.add(hemi);
+var hemi=new THREE.HemisphereLight(0xc8dcff,0x44503a,0.68);scene.add(hemi);
 var soleil=new THREE.DirectionalLight(0xffeecc,1.5);
 soleil.castShadow=true;
 soleil.shadow.mapSize.set(3072,3072);
@@ -343,6 +343,8 @@ for(var i=0;i<posT.count;i++){
  else if(bio<0.4)tmpC.lerp(cLande,clamp((0.4-bio)/0.28,0,0.5));
  var dR=Math.min(distSeg(x,z,0,0,420,170),distSeg(x,z,0,0,-450,-200),distSeg(x,z,0,0,230,-480),distSeg(x,z,0,0,-210,450));
  if(dR<5.5)tmpC.lerp(cPiste,clamp((5.5-dR)/3.5,0,1)*0.85);
+ var dP2=distSeg(x,z,0,-24,0,-190);
+ if(dP2<8.5)tmpC.lerp(tmpC2.setHex(0x3a3d41),clamp((8.5-dP2)/3.5,0,1)*0.95);
  if(h<-1.5)tmpC.lerp(cSable,clamp((-1.5-h)/3,0,1));
  if(h>26)tmpC.lerp(cRoche,clamp((h-26)/10,0,1));
  if(h>52)tmpC.lerp(cNeige,clamp((h-52)/14,0,1));
@@ -897,21 +899,14 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
 }
  ombreJet=ombrePortee(10);scene.add(ombreJet);
  /* Piste de decollage : 3 dalles alignees vers le sud + marquages + feux de bord */
- var PISTE=[[0,-38],[0,-88],[0,-138]];
- for(var ppi=0;ppi<PISTE.length;ppi++){
-  var ph=hauteur(PISTE[ppi][0],PISTE[ppi][1]);
-  var dal=new THREE.Mesh(new THREE.BoxGeometry(15,0.26,56),mAsph);
-  dal.position.set(PISTE[ppi][0],ph,PISTE[ppi][1]);dal.receiveShadow=true;scene.add(dal);
-  for(var tz=-20;tz<=20;tz+=8){
-   var tire=new THREE.Mesh(new THREE.PlaneGeometry(0.5,3.4),new THREE.MeshBasicMaterial({color:0xd8d8c8}));
-   tire.rotation.x=-Math.PI/2;
-   tire.position.set(PISTE[ppi][0],ph+0.15,PISTE[ppi][1]+tz);scene.add(tire);
-  }
-  for(var luz=-24;luz<=24;luz+=12){
-   var lg=new THREE.Mesh(new THREE.SphereGeometry(0.14,6,6),new THREE.MeshBasicMaterial({color:0xffd9a0}));
-   lg.position.set(PISTE[ppi][0]-7.8,ph+0.3,PISTE[ppi][1]+luz);scene.add(lg);
-   var ld=lg.clone();ld.position.x=PISTE[ppi][0]+7.8;scene.add(ld);
-  }
+ for(var tz2=-32;tz2>=-184;tz2-=10){
+  var hh2=hauteur(0,tz2);
+  var tire=new THREE.Mesh(new THREE.PlaneGeometry(0.55,3.6),new THREE.MeshBasicMaterial({color:0xd8d8c8}));
+  tire.rotation.x=-Math.PI/2;
+  tire.position.set(0,hh2+0.18,tz2);scene.add(tire);
+  var lg=new THREE.Mesh(new THREE.SphereGeometry(0.14,6,6),new THREE.MeshBasicMaterial({color:0xffd9a0}));
+  lg.position.set(-7.6,hh2+0.3,tz2);scene.add(lg);
+  var ld=lg.clone();ld.position.x=7.6;scene.add(ld);
  }
  var thr=hauteur(0,-24);
  for(var tst=-3;tst<=3;tst++){
@@ -932,9 +927,9 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  var hF=hG.clone();hF.position.x=14.4;scene.add(hF);
  var hT=new THREE.Mesh(new THREE.BoxGeometry(12,0.5,11.6),mMetalC);
  hT.position.set(20,hg+5.4,-42);hT.castShadow=true;scene.add(hT);
- var hArc=new THREE.Mesh(new THREE.CylinderGeometry(6.2,6.2,12,14,1,true,0,Math.PI),mMetal);
- hArc.rotation.z=Math.PI/2;hArc.rotation.y=Math.PI/2;hArc.position.set(20,hg+5.4,-42);hArc.scale.y=0.55;
- hArc.material=mMetal.clone();hArc.material.side=THREE.DoubleSide;scene.add(hArc);
+ var tP1=new THREE.Mesh(new THREE.BoxGeometry(6.8,0.3,12.2),mMetalC);
+ tP1.position.set(17.1,hg+6.1,-42);tP1.rotation.z=0.4;tP1.castShadow=true;scene.add(tP1);
+ var tP2=tP1.clone();tP2.position.x=22.9;tP2.rotation.z=-0.4;scene.add(tP2);
  for(var fi=0;fi<3;fi++){
   var res=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,1.8,12),mRouille);
   res.rotation.z=Math.PI/2;res.position.set(23,hg+0.7,-47.5+fi*1.6);res.castShadow=true;scene.add(res);
@@ -945,8 +940,8 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  avionChasse(3.4,-31,Math.PI);
  avionChasse(16.5,-49,Math.PI*0.82);
  for(var bj=0;bj<jets.length;bj++){
-  var bb=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.5,70,10,1,true),new THREE.MeshBasicMaterial({color:0xff9a2a,transparent:true,opacity:0.3,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
-  bb.position.set(jets[bj].x,hauteur(jets[bj].x,jets[bj].z)+35,jets[bj].z);
+  var bb=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.85,34,10,1,true),new THREE.MeshBasicMaterial({color:0xff9a2a,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  bb.position.set(jets[bj].x,hauteur(jets[bj].x,jets[bj].z)+17,jets[bj].z);
   scene.add(bb);jets[bj].balise=bb;
  }
  var REMP2=19;
@@ -1903,7 +1898,7 @@ function actionE(){
    if(jet.verriere)jet.verriere.visible=true;
    if(jet.postC)jet.postC.visible=false;
    jet.ob.x=jet.x;jet.ob.z=jet.z;jet.ob.r=3.6;
-   if(jet.balise){jet.balise.visible=true;jet.balise.position.set(jet.x,hauteur(jet.x,jet.z)+35,jet.z)}
+   if(jet.balise){jet.balise.visible=true;jet.balise.position.set(jet.x,hauteur(jet.x,jet.z)+17,jet.z)}
    joueur.x=jet.x+4;joueur.z=jet.z;joueur.y=solE;
    toast('Avion parqué.');
   }else{
