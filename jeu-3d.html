@@ -779,6 +779,8 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT
  var ind1=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.045,0.03),new THREE.MeshBasicMaterial({color:0xd98a2a}));
  ind1.position.set(-0.7,0.4,1.98);carG.add(ind1);
  var ind2=ind1.clone();ind2.position.x=0.7;carG.add(ind2);
+ var recu=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.055,0.03),new THREE.MeshBasicMaterial({color:0xe8e8e0}));
+ recu.position.set(0.5,0.58,-1.83);carG.add(recu);
  var recu2=recu.clone();recu2.position.x=-0.5;carG.add(recu2);
  var wg1=new THREE.Mesh(new THREE.BoxGeometry(0.022,0.018,0.4),mCarF);
  wg1.position.set(-0.42,0.92,0.75);wg1.rotation.x=-0.62;wg1.rotation.y=0.14;carG.add(wg1);
@@ -880,8 +882,6 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT
  car.mFeuAr=mFeuAr;
  var badge=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.055,0.02),mJante);
  badge.position.set(0,0.76,-1.82);carG.add(badge);
- var recu=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.055,0.03),new THREE.MeshBasicMaterial({color:0xe8e8e0}));
- recu.position.set(0.5,0.58,-1.83);carG.add(recu);
  var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.065,0.065,0.18,10),mJante);
  pot.rotation.x=Math.PI/2;pot.position.set(-0.35,0.3,-1.86);carG.add(pot);
  var pot2=pot.clone();pot2.position.x=0.35;carG.add(pot2);
