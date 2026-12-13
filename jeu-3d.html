@@ -25,6 +25,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 #croix::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
 #croix::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
 #degats{inset:0;box-shadow:inset 0 0 140px 40px rgba(200,20,20,0);transition:box-shadow .25s}
+#lunette{inset:0;opacity:0;transition:opacity .15s;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 23%,rgba(0,0,0,.97) 26%)}
 #toasts{top:80px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
 .toast{background:rgba(20,26,20,.9);border:1px solid #4a5a45;border-radius:8px;padding:7px 16px;font-size:14px;color:#dff0d8;animation:tf 3.4s forwards}
 @keyframes tf{0%{opacity:0;transform:translateY(-8px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
@@ -45,11 +46,12 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 <div id="diag">Chargement du jeu…</div>
 <div class="hud" id="degats"></div>
 <div class="hud" id="eclat"></div>
+<div class="hud" id="lunette"></div>
 <div class="hud" id="barres">
  <div class="barre"><div class="lab"><span>Santé</span><span id="pvTxt">100</span></div><div class="fond"><div class="niv" id="pvNiv" style="width:100%"></div></div></div>
  <div class="barre"><div class="lab"><span>4x4</span><span id="voitTxt">100</span></div><div class="fond"><div class="niv" id="voitNiv" style="width:100%"></div></div></div>
 </div>
-<div class="hud" id="mun"><span id="munTxt">30 / 90</span><small id="munNom">Carabine · touches 1-2-3</small></div>
+<div class="hud" id="mun"><span id="munTxt">30 / 90</span><small id="munNom">Carabine · touches 1-4</small></div>
 <div class="hud" id="vitesse">0 <small>km/h</small></div>
 <div class="hud" id="obj">Objectif : <b id="objTxt">…</b></div>
 <canvas class="hud" id="carte" width="150" height="150"></canvas>
@@ -58,7 +60,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 <div class="ecran" id="debut">
  <h1>LA DERNIÈRE ROUTE 3D</h1>
  <p>Les Terres Mutées sont envahies de créatures sorties de leurs nids. Votre 4x4 est votre meilleure arme : <span class="touche">écrasez-les à pleine vitesse</span>, ou descendez et <span class="touche">tirez à la carabine</span>. Détruisez les <b>4 nids</b>, puis affrontez <b>Gorgath</b> à la Tour Noire.<br><br>
- <span class="touche">ZQSD / WASD</span> conduire · <span class="touche">E</span> monter / descendre · <span class="touche">Souris</span> viser · <span class="touche">Clic</span> tirer · <span class="touche">R</span> recharger · <span class="touche">Maj</span> courir · <span class="touche">M</span> son</p>
+ <span class="touche">ZQSD / WASD</span> conduire · <span class="touche">E</span> monter / descendre · <span class="touche">Souris</span> viser · <span class="touche">Clic</span> tirer · <span class="touche">R</span> recharger · <span class="touche">1-4</span> changer d'arme · <span class="touche">Clic droit</span> viser · <span class="touche">Maj</span> courir · <span class="touche">M</span> son</p>
  <button id="jouer">JOUER</button>
 </div>
 <div class="ecran" id="fin">
@@ -474,6 +476,37 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[]};
   roue.position.set((i%2===0)?-1.15:1.15,0.52,(i<2)?1.55:-1.55);
   roue.castShadow=true;carG.add(roue);car.roues.push(roue);
  }
+ var mDetail=new THREE.MeshStandardMaterial({color:0x1c1f24,metalness:0.6,roughness:0.5});
+ var galerie=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.08,2.0),mJante);
+ galerie.position.set(0,2.14,0.25);carG.add(galerie);
+ var barre=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.12,0.18),mDetail);
+ barre.position.set(0,2.26,0.8);barre.castShadow=true;carG.add(barre);
+ var mLampe=new THREE.MeshBasicMaterial({color:0xfff6d8});
+ for(var lb=0;lb<4;lb++){
+  var lampe=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.09,8),mLampe);
+  lampe.rotation.x=Math.PI/2;lampe.position.set(-0.55+lb*0.37,2.28,0.93);carG.add(lampe);
+ }
+ var spotBarre=new THREE.SpotLight(0xfff2c0,0,90,0.5,0.5,1.1);
+ spotBarre.position.set(0,2.3,0.95);carG.add(spotBarre);
+ spotBarre.target.position.set(0,0,22);carG.add(spotBarre.target);
+ car.spots=[spotBarre];
+ var sec=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.3,12),mRoue);
+ sec.rotation.x=Math.PI/2;sec.position.set(0,1.15,-2.45);sec.castShadow=true;carG.add(sec);
+ var ant=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,1.1,4),mDetail);
+ ant.position.set(-1.0,2.2,-0.6);ant.rotation.z=0.12;carG.add(ant);
+ var calandre=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.35,0.08),mDetail);
+ calandre.position.set(0,0.95,2.33);carG.add(calandre);
+ var retro=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.12,0.06),mDetail);
+ retro.position.set(-1.25,1.55,0.9);carG.add(retro);
+ var retro2=retro.clone();retro2.position.x=1.25;carG.add(retro2);
+ var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.25,8),mJante);
+ pot.rotation.x=Math.PI/2;pot.position.set(-0.6,0.42,-2.4);carG.add(pot);
+ var pot2=pot.clone();pot2.position.x=0.6;carG.add(pot2);
+ var mFeuAr=new THREE.MeshBasicMaterial({color:0x551111});
+ var fa1=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.12,0.05),mFeuAr);
+ fa1.position.set(-0.75,0.95,-2.32);carG.add(fa1);
+ var fa2=fa1.clone();fa2.position.x=0.75;carG.add(fa2);
+ car.mFeuAr=mFeuAr;
  var mPhare=new THREE.MeshBasicMaterial({color:0xfff2c0});
  var phG=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),mPhare);phG.position.set(-0.75,0.95,2.32);carG.add(phG);
  var phD=phG.clone();phD.position.x=0.75;carG.add(phD);
@@ -519,8 +552,14 @@ var modelesArmes=[],flashArme=new THREE.PointLight(0xffc866,0,18,2);
  var ca2=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.15,0.07),mNoir);ca2.position.set(0,-0.1,0.08);ca2.rotation.x=0.22;g2.add(ca2);
  var de2=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.06,6),mMetal);de2.rotation.x=Math.PI/2;de2.position.set(0,0.01,-0.16);g2.add(de2);
  g2.position.set(0.2,-0.24,-0.35);
- modelesArmes=[g0,g1,g2];
- for(var i=0;i<3;i++){camera.add(modelesArmes[i]);modelesArmes[i].visible=false}
+ var g3=new THREE.Group();
+ var co3=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.11,0.5),mNoir);g3.add(co3);
+ var b3=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.78,8),mMetal);b3.rotation.x=Math.PI/2;b3.position.set(0,0.01,-0.62);g3.add(b3);
+ var lu1=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.24,8),mNoir);lu1.rotation.x=Math.PI/2;lu1.position.set(0,0.095,-0.12);g3.add(lu1);
+ var cr3=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.14,0.26),mBois);cr3.position.set(0,-0.04,0.3);g3.add(cr3);
+ g3.position.set(0.22,-0.2,-0.4);
+ modelesArmes=[g0,g1,g2,g3];
+ for(var i=0;i<4;i++){camera.add(modelesArmes[i]);modelesArmes[i].visible=false}
 })();
 flashArme.position.set(0.22,-0.18,-0.85);camera.add(flashArme);
 function majArme(){for(var i=0;i<modelesArmes.length;i++)modelesArmes[i].visible=(i===armeAct&&!joueur.enVoiture&&joueur.vivant)}
@@ -530,9 +569,10 @@ var muzFlash=0,recul=0;
 /* ============ ARMES ============ */
 var porteeTir=160;
 var armes=[
- {nom:'CARABINE',mag:30,magMax:30,res:90,dmg:34,delaiMax:0.16,delai:0,rechargT:1.35,recharg:0,pellets:1,spread:0.006,reculV:0.028},
- {nom:'POMPE',mag:6,magMax:6,res:18,dmg:12,delaiMax:0.95,delai:0,rechargT:2.3,recharg:0,pellets:8,spread:0.05,reculV:0.09},
- {nom:'PISTOLET',mag:12,magMax:12,res:-1,dmg:20,delaiMax:0.3,delai:0,rechargT:1.1,recharg:0,pellets:1,spread:0.004,reculV:0.02}
+ {nom:'CARABINE',mag:30,magMax:30,res:90,dmg:34,delaiMax:0.16,delai:0,rechargT:1.35,recharg:0,pellets:1,spread:0.006,reculV:0.028,zoom:2.2},
+ {nom:'POMPE',mag:6,magMax:6,res:18,dmg:12,delaiMax:0.95,delai:0,rechargT:2.3,recharg:0,pellets:8,spread:0.05,reculV:0.09,zoom:1.25},
+ {nom:'PISTOLET',mag:12,magMax:12,res:-1,dmg:20,delaiMax:0.3,delai:0,rechargT:1.1,recharg:0,pellets:1,spread:0.004,reculV:0.02,zoom:1.5},
+ {nom:'SNIPER',mag:5,magMax:5,res:12,dmg:130,delaiMax:1.5,delai:0,rechargT:2.8,recharg:0,pellets:1,spread:0.0008,reculV:0.13,zoom:5,scope:true}
 ];
 var armeAct=0;
 function A(){return armes[armeAct]}
@@ -559,7 +599,8 @@ function tirer(){
  var orig=new THREE.Vector3(camera.position.x,camera.position.y,camera.position.z);
  for(var pp=0;pp<w.pellets;pp++){
   var dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);
-  dir.x+=rand(-w.spread,w.spread);dir.y+=rand(-w.spread,w.spread);dir.z+=rand(-w.spread,w.spread);
+  var spr=w.spread*(visee?0.4:1);
+  dir.x+=rand(-spr,spr);dir.y+=rand(-spr,spr);dir.z+=rand(-spr,spr);
   dir.normalize();
   var cible=null;
   var m=toucheSpheres(orig,dir,monstres,1);
@@ -742,7 +783,7 @@ function majPickups(dt){
   var px=joueur.x,pz=joueur.z,rr=2.6;
   if(joueur.enVoiture){px=car.x;pz=car.z;rr=3.6}
   if(dist2(px,pz,p.x,p.z)<rr*rr){
-   if(p.type==='mun'){armes[0].res+=18;armes[1].res+=6;toast('+18 balles · +6 cartouches')}
+   if(p.type==='mun'){armes[0].res+=18;armes[1].res+=6;armes[3].res+=4;toast('+18 balles · +6 cartouches · +4 balles sniper')}
    else{joueur.hp=Math.min(100,joueur.hp+35);toast('+35 santé');}
    sPris();majMun();majBarres();
    scene.remove(p.g);pickups.splice(i,1);i--;
@@ -756,7 +797,7 @@ var elVoit=document.getElementById('voitNiv'),elVoitT=document.getElementById('v
 var elMun=document.getElementById('munTxt'),elVit=document.getElementById('vitesse');
 var elObj=document.getElementById('objTxt'),elCroix=document.getElementById('croix');
 var elDeg=document.getElementById('degats'),elEcl=document.getElementById('eclat');
-function majMun(){var w=A();elMun.innerHTML=w.mag+' / '+(w.res<0?'∞':w.res);document.getElementById('munNom').innerHTML=w.nom+' · touches 1-2-3'}
+function majMun(){var w=A();elMun.innerHTML=w.mag+' / '+(w.res<0?'∞':w.res);document.getElementById('munNom').innerHTML=w.nom+' · touches 1-4'}
 function majBarres(){
  elPv.style.width=clamp(joueur.hp,0,100)+'%';elPvT.innerHTML=Math.ceil(clamp(joueur.hp,0,100));
  elVoit.style.width=clamp(car.hp,0,100)+'%';elVoitT.innerHTML=car.morte?'DÉTRUIT':Math.ceil(clamp(car.hp,0,100));
@@ -843,21 +884,25 @@ window.addEventListener('keydown',function(e){
  if(e.code==='Digit1')changerArme(0);
  if(e.code==='Digit2')changerArme(1);
  if(e.code==='Digit3')changerArme(2);
+ if(e.code==='Digit4')changerArme(3);
 });
 window.addEventListener('keyup',function(e){touches[e.code]=false});
-var dragLook=false;
+var dragLook=false,visee=false;
 canvas.addEventListener('mousedown',function(e){
  if(etat!=='jeu')return;
+ if(e.button===2){visee=true;return}
  if(!joueur.enVoiture){
   if(document.pointerLockElement!==canvas){try{canvas.requestPointerLock()}catch(err){}}
   dragLook=true;tirHold=true;tirer();
  }
 });
-window.addEventListener('mouseup',function(){tirHold=false;dragLook=false});
+canvas.addEventListener('contextmenu',function(e){e.preventDefault()});
+window.addEventListener('mouseup',function(e){tirHold=false;dragLook=false;if(e.button===2)visee=false});
 window.addEventListener('mousemove',function(e){
  if((document.pointerLockElement===canvas||dragLook)&&joueur.vivant&&!joueur.enVoiture){
-  joueur.yaw-=e.movementX*0.0023;
-  joueur.pitch=clamp(joueur.pitch-e.movementY*0.0023,-1.35,1.35);
+  var sens=visee?0.0011:0.0023;
+  joueur.yaw-=e.movementX*sens;
+  joueur.pitch=clamp(joueur.pitch-e.movementY*sens,-1.35,1.35);
  }
 });
 function actionE(){
@@ -903,6 +948,8 @@ function majCiel(dt){
  etoiles.material.opacity=(1-jour)*0.9;
  var nuit=1-jour;
  car.phares[0].intensity=car.phares[1].intensity=(nuit>0.55&&!car.morte)?2.4:0;
+ car.spots[0].intensity=(nuit>0.55&&!car.morte)?1.8:0;
+ car.mFeuAr.color.setHex(nuit>0.55?0xff2a20:0x551111);
  if(bloomPass)bloomPass.strength=0.4+nuit*0.4;
  tourOeil.intensity=0.8+nuit*1.6;
  ciel.position.set(camera.position.x,0,camera.position.z);
@@ -989,7 +1036,7 @@ function majVoiture(dt){
  var hf=hauteur(car.x+fx*2.2,car.z+fz*2.2),hb=hauteur(car.x-fx*2.2,car.z-fz*2.2);
  var lx=Math.cos(car.angle),lz=-Math.sin(car.angle);
  var hl=hauteur(car.x+lx*1.1,car.z+lz*1.1),hr=hauteur(car.x-lx*1.1,car.z-lz*1.1);
- carG.position.set(car.x,lerp(carG.position.y,h,clamp(dt*10,0,1)),car.z);
+ carG.position.set(car.x,lerp(carG.position.y,h,clamp(dt*10,0,1))+(enV?Math.sin(horlogeTime*17)*0.02*Math.min(Math.abs(car.speed)/22,1):0),car.z);
  carG.rotation.y=car.angle;
  carG.rotation.x=Math.atan2(hb-hf,4.4);
  carG.rotation.z=Math.atan2(hl-hr,2.3);
@@ -997,6 +1044,9 @@ function majVoiture(dt){
  for(var w=0;w<4;w++){
   car.roues[w].rotation.x+=car.speed*dt*1.9;
   if(w<2)car.roues[w].rotation.y=steerVis;
+ }
+ if(enV&&av&&Math.abs(car.speed)<16&&Math.random()<dt*9){
+  fumee(car.x-fx*2.55,hauteur(car.x,car.z)+0.45,car.z-fz*2.55,1);
  }
  if(enV&&Math.abs(car.speed)>13&&Math.random()<dt*22){
   particule(poolN,car.x-fx*2.2+rand(-0.8,0.8),hauteur(car.x,car.z)+0.3,car.z-fz*2.2+rand(-0.8,0.8),rand(-1,1),rand(0.5,2),rand(-1,1),rand(0.5,1.2),0.55,0.48,0.36,-0.5);
@@ -1157,7 +1207,9 @@ function majCamera(dt){
   camera.rotation.y=joueur.yaw;
   camera.rotation.x=joueur.pitch+recul*6;
   camera.rotation.z=0;
-  camera.fov=lerp(camera.fov,66,clamp(dt*4,0,1));
+  var cz=66;
+  if(visee)cz=66/(A().zoom||1.5);
+  camera.fov=lerp(camera.fov,cz,clamp(dt*10,0,1));
   camera.updateProjectionMatrix();
  }
  if(shakeV>0.001){
@@ -1196,9 +1248,13 @@ function boucle(){
   for(var ar=0;ar<modelesArmes.length;ar++){
    var am=modelesArmes[ar];
    am.visible=(ar===armeAct&&!joueur.enVoiture&&joueur.vivant);
+   var cx0=visee?0:(ar===2?0.2:0.22);
+   am.position.x=lerp(am.position.x,cx0,clamp(dt*14,0,1));
    am.position.y=(ar===2?-0.24:-0.2)+(joueur.vitesse?Math.sin(bobT)*0.012:0)-recul*3;
    am.rotation.x=-recul*10;
   }
+  document.getElementById('lunette').style.opacity=(visee&&A().scope&&!joueur.enVoiture&&joueur.vivant)?1:0;
+  elCroix.style.opacity=(!joueur.enVoiture&&joueur.vivant&&!(visee&&A().scope))?0.85:0;
   majEau();
   majVoiture(dt);
   majJoueur(dt);
