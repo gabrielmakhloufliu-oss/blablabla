@@ -1052,10 +1052,10 @@ function majTorax(dt){
   if(vx!==0||vz!==0)t.g.rotation.y=Math.atan2(vx,vz);
   t.ombre.position.set(t.x,hauteur(t.x,t.z)+0.1,t.z);
   t.cd-=dt;
-  var pr2=jet.en?4.5:3.2;
+  var pr2=3.3;
   if(d<pr2&&Math.abs(dy)<4&&t.cd<=0){
    t.cd=1.4;
-   if(jet.en){degatsJoueur(8);secoue(0.4);sImpact()}
+   if(jet.en){degatsJoueur(4);secoue(0.35);sImpact()}
    else degatsJoueur(12);
   }
  }
@@ -1103,6 +1103,7 @@ function majJet(dt){
  }
  if(jet.y<sol+3.5){
   for(var oi=0;oi<obstacles.length;oi++){var oo=obstacles[oi];
+   if(oo.r<0.5)continue;
    var ddx=jet.x-oo.x,ddz=jet.z-oo.z,rr2=oo.r+2.4,dq=ddx*ddx+ddz*ddz;
    if(dq<rr2*rr2){
     var ddq=Math.sqrt(dq)||0.01;
