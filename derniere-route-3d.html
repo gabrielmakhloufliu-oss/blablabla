@@ -763,16 +763,17 @@ window.addEventListener('keydown',function(e){
  if(e.code==='KeyE')actionE();
 });
 window.addEventListener('keyup',function(e){touches[e.code]=false});
+var dragLook=false;
 canvas.addEventListener('mousedown',function(e){
  if(etat!=='jeu')return;
  if(!joueur.enVoiture){
-  if(document.pointerLockElement!==canvas){canvas.requestPointerLock();return}
-  tirHold=true;tirer();
+  if(document.pointerLockElement!==canvas){try{canvas.requestPointerLock()}catch(err){}}
+  dragLook=true;tirHold=true;tirer();
  }
 });
-window.addEventListener('mouseup',function(){tirHold=false});
+window.addEventListener('mouseup',function(){tirHold=false;dragLook=false});
 window.addEventListener('mousemove',function(e){
- if(document.pointerLockElement===canvas&&joueur.vivant&&!joueur.enVoiture){
+ if((document.pointerLockElement===canvas||dragLook)&&joueur.vivant&&!joueur.enVoiture){
   joueur.yaw-=e.movementX*0.0023;
   joueur.pitch=clamp(joueur.pitch-e.movementY*0.0023,-1.35,1.35);
  }
