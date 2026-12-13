@@ -944,6 +944,11 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  avionChasse(-3.2,-31,Math.PI);
  avionChasse(3.4,-31,Math.PI);
  avionChasse(16.5,-49,Math.PI*0.82);
+ for(var bj=0;bj<jets.length;bj++){
+  var bb=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.5,70,10,1,true),new THREE.MeshBasicMaterial({color:0xff9a2a,transparent:true,opacity:0.3,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  bb.position.set(jets[bj].x,hauteur(jets[bj].x,jets[bj].z)+35,jets[bj].z);
+  scene.add(bb);jets[bj].balise=bb;
+ }
  var REMP2=19;
  for(var wi2=0;wi2<16;wi2++){
   var wa2=wi2/16*Math.PI*2;
@@ -1790,6 +1795,9 @@ function dessinerCarte(){
   if(n.mort){ctx.strokeStyle='#999';ctx.beginPath();ctx.moveTo(mx(n.x)-3,mz(n.z)-3);ctx.lineTo(mx(n.x)+3,mz(n.z)+3);ctx.stroke()}
  }
  ctx.fillStyle='#b040ff';ctx.fillRect(mx(TOUR.x)-4,mz(TOUR.z)-4,8,8);
+ for(var jz=0;jz<jets.length;jz++){var j4=jets[jz];
+  var jxx=jet.en?jet.x:j4.x,jzz=jet.en?jet.z:j4.z;
+  ctx.fillStyle='#ff9a2a';ctx.beginPath();ctx.arc(mx(jxx),mz(jzz),3.2,0,7);ctx.fill();}
  ctx.fillStyle='#ffd24a';
  for(var p=0;p<pickups.length;p++)ctx.fillRect(mx(pickups[p].x)-1.5,mz(pickups[p].z)-1.5,3,3);
  ctx.fillStyle='#4fd8ff';
@@ -1895,6 +1903,7 @@ function actionE(){
    if(jet.verriere)jet.verriere.visible=true;
    if(jet.postC)jet.postC.visible=false;
    jet.ob.x=jet.x;jet.ob.z=jet.z;jet.ob.r=3.6;
+   if(jet.balise){jet.balise.visible=true;jet.balise.position.set(jet.x,hauteur(jet.x,jet.z)+35,jet.z)}
    joueur.x=jet.x+4;joueur.z=jet.z;joueur.y=solE;
    toast('Avion parqué.');
   }else{
@@ -1909,6 +1918,8 @@ function actionE(){
    jet.en=true;jet.g=jj.g;jet.ob=jj.ob;jj0=jj;
    jet.x=jj.x;jet.z=jj.z;jet.y=hauteur(jj.x,jj.z);jet.angle=jj.ang;jet.speed=0;jet.vy=0;jet.cd=0;
    jet.ob.r=0.01;
+   jet.balise=jj.balise;
+   if(jet.balise)jet.balise.visible=false;
    jet.verriere=jet.g.getObjectByName('verriere');
    jet.postC=jet.g.getObjectByName('postC');
    if(jet.verriere)jet.verriere.visible=false;
@@ -2491,6 +2502,7 @@ document.getElementById('jouer').addEventListener('click',function(){
  diag.style.display='none';
  majObjectif();
  setTimeout(function(){toast('Cliquez sur l\'écran pour activer la visée, puis E près du 4x4 pour partir !')},600);
+ setTimeout(function(){toast('Avions de chasse : grande porte SUD de la base, piste avec balises oranges — E pour monter !')},3200);
 });
 boucle();
 }
