@@ -127,9 +127,9 @@ function hauteur(x,z){
  for(var i=0;i<ZONES_PLATES.length;i++){var zp=ZONES_PLATES[i];var d=Math.sqrt(dist2(x,z,zp.x,zp.z));
   if(d<zp.r+18){var t=clamp(1-(d-zp.r)/18,0,1);var hb=hauteurBrute(zp.x,zp.z);h=lerp(h,hb,t*t)}}
  var dC=Math.sqrt(x*x+z*z);
- var dC2=distSeg(x,z,0,0,0,-160);
+ var dC2=distSeg(x,z,0,24,0,-190);
  var dR=Math.min(dC,dC2);
- if(dR<46){var tc2=clamp(1-Math.max(0,dR-33)/13,0,1);h=lerp(h,Math.max(h,2.4),tc2)}
+ if(dR<46){var tc2=clamp(1-Math.max(0,dR-36)/10,0,1);h=lerp(h,2.4,tc2)}
  return h;
 }
 function normaleTerrain(x,z){var e=1.5,hx=hauteur(x+e,z)-hauteur(x-e,z),hz=hauteur(x,z+e)-hauteur(x,z-e);
@@ -900,28 +900,26 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  ombreJet=ombrePortee(10);scene.add(ombreJet);
  /* Piste de decollage : 3 dalles alignees vers le sud + marquages + feux de bord */
  for(var tz2=-32;tz2>=-184;tz2-=10){
-  var hh2=hauteur(0,tz2);
   var tire=new THREE.Mesh(new THREE.PlaneGeometry(0.55,3.6),new THREE.MeshBasicMaterial({color:0xd8d8c8}));
   tire.rotation.x=-Math.PI/2;
-  tire.position.set(0,hh2+0.18,tz2);scene.add(tire);
+  tire.position.set(0,2.56,tz2);scene.add(tire);
   var lg=new THREE.Mesh(new THREE.SphereGeometry(0.14,6,6),new THREE.MeshBasicMaterial({color:0xffd9a0}));
-  lg.position.set(-7.6,hh2+0.3,tz2);scene.add(lg);
+  lg.position.set(-7.6,2.62,tz2);scene.add(lg);
   var ld=lg.clone();ld.position.x=7.6;scene.add(ld);
  }
- var thr=hauteur(0,-24);
  for(var tst=-3;tst<=3;tst++){
   var thrS=new THREE.Mesh(new THREE.PlaneGeometry(1.1,7),new THREE.MeshBasicMaterial({color:0xd8d8c8}));
-  thrS.rotation.x=-Math.PI/2;thrS.position.set(tst*2.0,thr+0.15,-24);scene.add(thrS);
+  thrS.rotation.x=-Math.PI/2;thrS.position.set(tst*2.0,2.56,-24);scene.add(thrS);
  }
  /* Manche a air */
- var mw=hauteur(15,-56);
+ var mw=2.4;
  var potW=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,4.5,6),mMetalC);
  potW.position.set(15,mw+2.25,-56);scene.add(potW);
  var chaussette=new THREE.Mesh(new THREE.ConeGeometry(0.45,1.6,8,1,true),new THREE.MeshStandardMaterial({color:0xe07020,roughness:0.8,side:THREE.DoubleSide}));
  chaussette.rotation.z=Math.PI/2;chaussette.rotation.y=0.4;chaussette.position.set(14.0,mw+4.2,-56);scene.add(chaussette);
  obstacles.push({x:15,z:-56,r:0.6,arbre:false});
  /* Hangar ouvert + reservoirs de carburant */
- var hg=hauteur(20,-42);
+ var hg=2.4;
  var hG=new THREE.Mesh(new THREE.BoxGeometry(0.5,5.2,11),mMetal);
  hG.position.set(25.6,hg+2.6,-42);hG.castShadow=true;scene.add(hG);
  var hF=hG.clone();hF.position.x=14.4;scene.add(hF);
