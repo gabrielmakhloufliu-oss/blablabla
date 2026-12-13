@@ -31,6 +31,11 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 #pointRouge{z-index:16;top:50%;left:50%;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ff2015 30%,rgba(255,32,21,.45) 70%,transparent 100%);box-shadow:0 0 10px 3px rgba(255,40,20,.65);opacity:0;transition:opacity .15s}
 #degats{inset:0;box-shadow:inset 0 0 140px 40px rgba(200,20,20,0);transition:box-shadow .25s}
 #lunette{inset:0;z-index:14;opacity:0;transition:opacity .15s;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 23%,rgba(0,0,0,.97) 26%)}
+#retH{position:absolute;top:50%;left:0;width:100%;height:2px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(8,8,8,.95) 0%,rgba(8,8,8,.95) 43%,rgba(8,8,8,0) 43%,rgba(8,8,8,0) 57%,rgba(8,8,8,.95) 57%,rgba(8,8,8,.95) 100%)}
+#retV{position:absolute;left:50%;top:0;height:100%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,rgba(8,8,8,.95) 0%,rgba(8,8,8,.95) 43%,rgba(8,8,8,0) 43%,rgba(8,8,8,0) 57%,rgba(8,8,8,.95) 57%,rgba(8,8,8,.95) 100%)}
+#retC{position:absolute;top:50%;left:50%;width:52vh;height:52vh;transform:translate(-50%,-50%);border:2px solid rgba(8,8,8,.75);border-radius:50%}
+#milH{position:absolute;top:50%;left:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(8,8,8,.9);box-shadow:9vh 0 0 rgba(8,8,8,.9),-9vh 0 0 rgba(8,8,8,.9),18vh 0 0 rgba(8,8,8,.8),-18vh 0 0 rgba(8,8,8,.8)}
+#milV{position:absolute;top:50%;left:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(8,8,8,.9);box-shadow:0 9vh 0 rgba(8,8,8,.9),0 -9vh 0 rgba(8,8,8,.9),0 18vh 0 rgba(8,8,8,.8),0 -18vh 0 rgba(8,8,8,.8)}
 #toasts{top:80px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
 .toast{background:rgba(20,26,20,.9);border:1px solid #4a5a45;border-radius:8px;padding:7px 16px;font-size:14px;color:#dff0d8;animation:tf 3.4s forwards}
 @keyframes tf{0%{opacity:0;transform:translateY(-8px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
@@ -52,7 +57,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 <div id="diag">Chargement du jeu…</div>
 <div class="hud" id="degats"></div>
 <div class="hud" id="eclat"></div>
-<div class="hud" id="lunette"></div>
+<div class="hud" id="lunette"><div id="retH"></div><div id="retV"></div><div id="retC"></div><div id="milH"></div><div id="milV"></div></div>
 <div class="hud" id="barres">
  <div class="barre"><div class="lab"><span>Santé</span><span id="pvTxt">100</span></div><div class="fond"><div class="niv" id="pvNiv" style="width:100%"></div></div></div>
  <div class="barre"><div class="lab"><span>4x4</span><span id="voitTxt">100</span></div><div class="fond"><div class="niv" id="voitNiv" style="width:100%"></div></div></div>
@@ -1309,8 +1314,13 @@ function majCamera(dt){
  }else{
   var ey=joueur.y+1.66+(joueur.vitesse?Math.sin(bobT)*0.05:0);
   camera.position.set(joueur.x,ey,joueur.z);
-  camera.rotation.y=joueur.yaw;
-  camera.rotation.x=joueur.pitch+recul*6;
+  var swy=0,swx=0;
+  if(visee&&A().scope){
+   swy=Math.sin(horlogeTime*1.6)*0.0012;
+   swx=Math.cos(horlogeTime*1.13)*0.0012;
+  }
+  camera.rotation.y=joueur.yaw+swy;
+  camera.rotation.x=joueur.pitch+swx+recul*6;
   camera.rotation.z=0;
   var cz=66;
   if(visee)cz=66/(A().zoom||1.5);
