@@ -304,7 +304,7 @@ var geoT=new THREE.PlaneGeometry(DEMI*2,DEMI*2,SEG,SEG);
 geoT.rotateX(-Math.PI/2);
 var posT=geoT.attributes.position;
 var colT=new Float32Array(posT.count*3);
-var cHerbe=new THREE.Color(0x4e6b32),cHerbe2=new THREE.Color(0x6b7d3a),cRoche=new THREE.Color(0x6e6257),cSable=new THREE.Color(0x9a8a5e),cNeige=new THREE.Color(0xdfe5ea),cPiste=new THREE.Color(0x7a6448),tmpC=new THREE.Color();
+var cHerbe=new THREE.Color(0x4e6b32),cHerbe2=new THREE.Color(0x6b7d3a),cSavane=new THREE.Color(0x8f8746),cLande=new THREE.Color(0x5d6b4a),cRoche=new THREE.Color(0x6e6257),cSable=new THREE.Color(0x9a8a5e),cNeige=new THREE.Color(0xdfe5ea),cPiste=new THREE.Color(0x7a6448),tmpC=new THREE.Color();
 for(var i=0;i<posT.count;i++){
  var x=posT.getX(i),z=posT.getZ(i);
  var h=hauteur(x,z);
@@ -312,6 +312,9 @@ for(var i=0;i<posT.count;i++){
  var pente=0;
  if(i>SEG&&i<(posT.count-SEG)){var hE=hauteur(x+3,z),hN=hauteur(x,z+3);pente=Math.abs(hE-h)+Math.abs(hN-h)}
  tmpC.copy(cHerbe).lerp(cHerbe2,vnoise(x*0.05,z*0.05));
+ var bio=vnoise(x*0.0038+31.7,z*0.0038+11.3);
+ if(bio>0.6)tmpC.lerp(cSavane,clamp((bio-0.6)/0.28,0,0.6));
+ else if(bio<0.4)tmpC.lerp(cLande,clamp((0.4-bio)/0.28,0,0.5));
  var dR=Math.min(distSeg(x,z,0,0,290,120),distSeg(x,z,0,0,-310,-140),distSeg(x,z,0,0,150,-330),distSeg(x,z,0,0,-140,310));
  if(dR<5.5)tmpC.lerp(cPiste,clamp((5.5-dR)/3.5,0,1)*0.85);
  if(h<-1.5)tmpC.lerp(cSable,clamp((-1.5-h)/3,0,1));
@@ -327,7 +330,7 @@ terrain.receiveShadow=true;terrain.castShadow=false;
 scene.add(terrain);
 
 /* ============ EAU ============ */
-var eauMat=new THREE.MeshStandardMaterial({color:0x2a6d8f,transparent:true,opacity:0.78,roughness:0.15,metalness:0.55});
+var eauMat=new THREE.MeshStandardMaterial({color:0x1e5f86,transparent:true,opacity:0.85,roughness:0.08,metalness:0.6});
 var eau=new THREE.Mesh(new THREE.PlaneGeometry(DEMI*2,DEMI*2,72,72),eauMat);
 eau.rotation.x=-Math.PI/2;eau.position.y=-2.2;eau.receiveShadow=true;scene.add(eau);
 
@@ -439,6 +442,32 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
  if(iFe.instanceColor)iFe.instanceColor.needsUpdate=true;if(iFe2.instanceColor)iFe2.instanceColor.needsUpdate=true;if(iFe3.instanceColor)iFe3.instanceColor.needsUpdate=true;if(iFe4.instanceColor)iFe4.instanceColor.needsUpdate=true;
  if(iTr.instanceColor)iTr.instanceColor.needsUpdate=true;if(iTr2.instanceColor)iTr2.instanceColor.needsUpdate=true;
  scene.add(iTr);scene.add(iTr2);scene.add(iFe);scene.add(iFe2);scene.add(iFe3);scene.add(iFe4);
+})();
+/* Mesas de roche rouge */
+(function(){
+ var mMesa=new THREE.MeshStandardMaterial({color:0xa8522e,roughness:0.95});
+ var MESAS=[[370,-160,15,20],[-360,180,12,16],[240,300,17,24],[-260,-300,11,14],[420,60,9,12]];
+ for(var mi=0;mi<MESAS.length;mi++){
+  var mx2=MESAS[mi][0],mz2=MESAS[mi][1],mb=MESAS[mi][2],mh=MESAS[mi][3];
+  var h=hauteur(mx2,mz2);if(h<0)continue;
+  var mesa=new THREE.Mesh(new THREE.CylinderGeometry(mb*0.55,mb,mh,9),mMesa);
+  mesa.position.set(mx2,h+mh/2-1,mz2);mesa.castShadow=true;mesa.receiveShadow=true;scene.add(mesa);
+  obstacles.push({x:mx2,z:mz2,r:mb*0.95,arbre:false});
+ }
+})();
+/* Arbres morts */
+(function(){
+ var mSec=new THREE.MeshStandardMaterial({color:0x4a3a2a,roughness:0.95});
+ for(var di=0;di<9;di++){
+  var x=rand(-DEMI+60,DEMI-60),z=rand(-DEMI+60,DEMI-60);
+  if(!solLibre(x,z))continue;var h=hauteur(x,z);if(h<-0.5||h>30)continue;
+  var g=new THREE.Group();
+  var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.3,5.2,7),mSec);tr.position.y=2.6;tr.castShadow=true;g.add(tr);
+  var br=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.12,2.2,5),mSec);br.position.set(0.5,3.6,0);br.rotation.z=-0.8;br.castShadow=true;g.add(br);
+  var br2=br.clone();br2.rotation.z=0.9;br2.position.x=-0.45;br2.position.y=3.1;g.add(br2);
+  g.position.set(x,h,z);g.rotation.y=Math.random()*6.28;scene.add(g);
+  obstacles.push({x:x,z:z,r:0.5,arbre:true});
+ }
 })();
 /* Rochers */
 (function(){
@@ -673,28 +702,19 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT
  var mCar=new THREE.MeshStandardMaterial({color:0xd5001c,metalness:0.85,roughness:0.15});
  var mCarF=new THREE.MeshStandardMaterial({color:0x14161a,metalness:0.8,roughness:0.3});
  var mVitre=new THREE.MeshStandardMaterial({color:0x0c141c,metalness:1.0,roughness:0.03,transparent:true,opacity:0.92});
- var corps=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.36,3.2),mCar);
- corps.position.y=0.5;corps.castShadow=true;carG.add(corps);
+ var prof=[[1.98,0.08],[1.95,0.62],[1.72,0.76],[1.28,0.86],[0.82,0.9],[0.3,0.92],[-0.2,0.93],[-0.7,0.96],[-1.15,0.92],[-1.55,0.8],[-1.85,0.66],[-1.98,0.08]];
+ var pts=[];
+ for(var pf=0;pf<prof.length;pf++)pts.push(new THREE.Vector2(prof[pf][1],prof[pf][0]));
+ var gCorps=new THREE.LatheGeometry(pts,28);
+ gCorps.rotateX(Math.PI/2);
+ gCorps.scale(1.02,0.34,1);
+ gCorps.computeVertexNormals();
+ var corps=new THREE.Mesh(gCorps,mCar);
+ corps.position.y=0.56;corps.castShadow=true;carG.add(corps);
  var cabine=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),mCarF);
- cabine.scale.set(0.78,0.32,1.25);cabine.position.set(0,0.82,-0.1);cabine.castShadow=true;carG.add(cabine);
+ cabine.scale.set(0.8,0.3,1.18);cabine.position.set(0,0.78,-0.12);cabine.castShadow=true;carG.add(cabine);
  var vitres=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),mVitre);
- vitres.scale.set(0.76,0.27,1.15);vitres.position.set(0,0.84,-0.1);carG.add(vitres);
- var nez=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),mCar);
- nez.scale.set(0.95,0.28,0.6);nez.position.set(0,0.5,1.45);nez.castShadow=true;carG.add(nez);
- var pont=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),mCar);
- pont.scale.set(0.95,0.34,0.95);pont.position.set(0,0.54,-0.85);pont.castShadow=true;carG.add(pont);
- var capot=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.08,0.8),mCar);
- capot.position.set(0,0.72,0.97);capot.rotation.x=0.05;capot.castShadow=true;carG.add(capot);
- var couture=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.015,0.03),mCarF);
- couture.position.set(0,0.77,0.55);carG.add(couture);
- var coffre=new THREE.Mesh(new THREE.BoxGeometry(1.55,0.1,0.8),mCar);
- coffre.position.set(0,0.74,-1.3);coffre.rotation.x=-0.08;coffre.castShadow=true;carG.add(coffre);
- var hau1=new THREE.Mesh(new THREE.SphereGeometry(1,14,12),mCar);
- hau1.scale.set(0.14,0.3,0.62);hau1.position.set(-0.92,0.52,-1.1);hau1.castShadow=true;carG.add(hau1);
- var hau2=hau1.clone();hau2.position.x=0.92;carG.add(hau2);
- var av1=new THREE.Mesh(new THREE.SphereGeometry(1,14,12),mCar);
- av1.scale.set(0.12,0.26,0.52);av1.position.set(-0.92,0.5,1.13);carG.add(av1);
- var av2=av1.clone();av2.position.x=0.92;carG.add(av2);
+ vitres.scale.set(0.77,0.27,1.08);vitres.position.set(0,0.8,-0.12);carG.add(vitres);
  var gt1=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.02,1.3),mCarF);
  gt1.position.set(-0.78,0.88,-0.1);carG.add(gt1);
  var gt2=gt1.clone();gt2.position.x=0.78;carG.add(gt2);
