@@ -121,11 +121,15 @@ function hauteurBrute(x,z){
  if(d>640){var t=(d-640)/200;h+=t*t*110}
  return h;
 }
-var ZONES_PLATES=[{x:0,z:0,r:30},{x:420,z:170,r:26},{x:-450,z:-200,r:26},{x:230,z:-480,r:26},{x:-210,z:450,r:26},{x:-420,z:300,r:34},{x:520,z:-260,r:24},{x:-560,z:-40,r:24},{x:6,z:-55,r:24},{x:6,z:-105,r:24},{x:6,z:-155,r:24}];
+var ZONES_PLATES=[{x:0,z:0,r:30},{x:420,z:170,r:26},{x:-450,z:-200,r:26},{x:230,z:-480,r:26},{x:-210,z:450,r:26},{x:-420,z:300,r:34},{x:520,z:-260,r:24},{x:-560,z:-40,r:24},{x:0,z:-40,r:24},{x:0,z:-90,r:24},{x:0,z:-140,r:24}];
 function hauteur(x,z){
  var h=hauteurBrute(x,z);
  for(var i=0;i<ZONES_PLATES.length;i++){var zp=ZONES_PLATES[i];var d=Math.sqrt(dist2(x,z,zp.x,zp.z));
   if(d<zp.r+18){var t=clamp(1-(d-zp.r)/18,0,1);var hb=hauteurBrute(zp.x,zp.z);h=lerp(h,hb,t*t)}}
+ var dC=Math.sqrt(x*x+z*z);
+ var dC2=distSeg(x,z,0,0,0,-160);
+ var dR=Math.min(dC,dC2);
+ if(dR<46){var tc2=clamp(1-Math.max(0,dR-33)/13,0,1);h=lerp(h,Math.max(h,2.4),tc2)}
  return h;
 }
 function normaleTerrain(x,z){var e=1.5,hx=hauteur(x+e,z)-hauteur(x-e,z),hz=hauteur(x,z+e)-hauteur(x,z-e);
@@ -745,7 +749,7 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  var jupe=new THREE.Mesh(new THREE.CylinderGeometry(36,37,1.1,44),new THREE.MeshStandardMaterial({color:0x63665f,roughness:0.95}));
  jupe.position.set(0,hb-0.5,0);jupe.receiveShadow=true;scene.add(jupe);
  /* Rempart metallique avec 4 portes (une par route de nid) */
- var PORTES=[Math.atan2(420,170),Math.atan2(-450,-200),Math.atan2(230,-480),Math.atan2(-210,450)];
+ var PORTES=[Math.atan2(420,170),Math.atan2(-450,-200),Math.atan2(230,-480),Math.atan2(-210,450),Math.PI];
  function distAngle(a,b){var d=Math.abs(a-b)%(Math.PI*2);return d>Math.PI?Math.PI*2-d:d}
  var REMP=27;
  for(var wi=0;wi<24;wi++){
@@ -864,6 +868,16 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  ventral.position.set(0,0.95,-1.6);ventral.rotation.x=0.18;g.add(ventral);
  var antenne=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.28,0.5),mF2);
  antenne.position.set(0,2.2,-0.4);g.add(antenne);
+ var pneuG=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.065,8,16),new THREE.MeshStandardMaterial({color:0x141518,roughness:0.9}));
+ pneuG.rotation.y=Math.PI/2;pneuG.position.set(-0.75,0.4,2.7);g.add(pneuG);
+ var pneuD=pneuG.clone();pneuD.position.x=0.75;g.add(pneuD);
+ var pneuT=pneuG.clone();pneuT.position.set(0,0.4,-2.4);g.add(pneuT);
+ var bow=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.028,6,16,Math.PI),mF2);
+ bow.position.set(0,2.02,1.75);g.add(bow);
+ var fair=new THREE.Mesh(new THREE.SphereGeometry(0.5,10,8),mF2);
+ fair.scale.set(0.92,0.5,2.3);fair.position.set(0,1.26,-0.3);g.add(fair);
+ var pitot2=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.12,0.6),mF2);
+ pitot2.position.set(0,1.05,3.4);g.add(pitot2);
  var tuy=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.42,0.7,14),new THREE.MeshStandardMaterial({color:0x24262a,metalness:0.92,roughness:0.3}));
  tuy.rotation.x=Math.PI/2;tuy.position.set(0,1.5,-3.72);g.add(tuy);
  var buse=new THREE.Mesh(new THREE.CircleGeometry(0.36,14),new THREE.MeshBasicMaterial({color:0x6e3418}));
@@ -883,7 +897,7 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
 }
  ombreJet=ombrePortee(10);scene.add(ombreJet);
  /* Piste de decollage : 3 dalles alignees vers le sud + marquages + feux de bord */
- var PISTE=[[6,-52],[6,-102],[6,-152]];
+ var PISTE=[[0,-38],[0,-88],[0,-138]];
  for(var ppi=0;ppi<PISTE.length;ppi++){
   var ph=hauteur(PISTE[ppi][0],PISTE[ppi][1]);
   var dal=new THREE.Mesh(new THREE.BoxGeometry(15,0.26,56),mAsph);
@@ -899,10 +913,10 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
    var ld=lg.clone();ld.position.x=PISTE[ppi][0]+7.8;scene.add(ld);
   }
  }
- var thr=hauteur(6,-26);
+ var thr=hauteur(0,-24);
  for(var tst=-3;tst<=3;tst++){
   var thrS=new THREE.Mesh(new THREE.PlaneGeometry(1.1,7),new THREE.MeshBasicMaterial({color:0xd8d8c8}));
-  thrS.rotation.x=-Math.PI/2;thrS.position.set(6+tst*2.0,thr+0.15,-28);scene.add(thrS);
+  thrS.rotation.x=-Math.PI/2;thrS.position.set(tst*2.0,thr+0.15,-24);scene.add(thrS);
  }
  /* Manche a air */
  var mw=hauteur(15,-56);
@@ -927,8 +941,8 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  }
  obstacles.push({x:20,z:-42,r:5.6,arbre:false});
  /* Avions alignes sur la piste, nez vers le sud (angle PI) */
- avionChasse(2.6,-38,Math.PI);
- avionChasse(9.4,-38,Math.PI);
+ avionChasse(-3.2,-31,Math.PI);
+ avionChasse(3.4,-31,Math.PI);
  avionChasse(16.5,-49,Math.PI*0.82);
  var REMP2=19;
  for(var wi2=0;wi2<16;wi2++){
