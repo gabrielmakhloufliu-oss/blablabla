@@ -1597,6 +1597,14 @@ function majCamera(dt){
 }
 
 /* ============ BOUCLE ============ */
+function objetsCasses(){
+ var res=[];
+ scene.traverse(function(o){
+  if((o.isMesh||o.isPoints||o.isLine)&&(!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position))res.push(o);
+ });
+ return res;
+}
+
 var horloge=new THREE.Clock(),horlogeTime=0;
 camera.rotation.order='YXZ';
 majArme();
@@ -1607,7 +1615,17 @@ function boucle(){
  horlogeTime+=dt;
  for(var i=0;i<nuages.length;i++){var ng=nuages[i];ng.position.x+=ng.userData.v*dt;ng.position.y+=Math.sin(horlogeTime*0.3+i*1.7)*dt*1.2;if(ng.position.x>DEMI+100)ng.position.x=-DEMI-100}
  tCube-=dt;
- if(tCube<=0){tCube=4;cubeCam.position.set(car.x,hauteur(car.x,car.z)+2.5,car.z);carG.visible=false;cubeCam.update(renderer,scene);carG.visible=true;}
+ if(tCube<=0){
+  tCube=4;
+  try{
+   cubeCam.position.set(car.x,hauteur(car.x,car.z)+2.5,car.z);
+   carG.visible=false;cubeCam.update(renderer,scene);carG.visible=true;
+  }catch(errC){
+   cubeCam.update=function(){};
+   carG.traverse(function(o){if(o.isMesh&&o.material&&o.material.envMap===cubeRT.texture)o.material.envMap=null});
+   eauMat.envMap=null;
+  }
+ }
  for(var ob=0;ob<oiseaux.length;ob++){var od=oiseaux[ob];od.a+=od.s*dt;
   var ox=od.cx+Math.cos(od.a)*od.r,oz=od.cz+Math.sin(od.a)*od.r,oy=od.h+Math.sin(horlogeTime+ob)*2;
   var p9=od.l.geometry.attributes.position;
@@ -1663,7 +1681,18 @@ function boucle(){
  for(var tr=0;tr<tracers.length;tr++){var tc=tracers[tr];
   if(tc.life>0){tc.life-=dt;tc.line.material.opacity=Math.max(tc.life/0.09,0)*0.9}
  }
- if(composer)composer.render();else renderer.render(scene,camera);
+ try{
+  if(composer)composer.render();else renderer.render(scene,camera);
+ }catch(errR){
+  composer=null;
+  try{renderer.render(scene,camera)}catch(errR2){
+   var cs=objetsCasses();
+   for(var cv=0;cv<cs.length;cv++){if(cs[cv].parent)cs[cv].parent.remove(cs[cv])}
+   var noms=[];
+   for(var cv2=0;cv2<cs.length;cv2++)noms.push(cs[cv2].type||'objet');
+   fail('Rendu corrigé automatiquement : '+(noms.length?noms.join(', '):'?')+' retiré. Erreur : '+(errR2.message||errR2)+' — dites ce texte à l\'assistant');
+  }
+ }
  }catch(errB){
  fail('Erreur boucle : '+(errB.message||errB)+' — dites ce texte à l\'assistant');
  }
