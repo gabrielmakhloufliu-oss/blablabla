@@ -121,7 +121,7 @@ function hauteurBrute(x,z){
  if(d>640){var t=(d-640)/200;h+=t*t*110}
  return h;
 }
-var ZONES_PLATES=[{x:0,z:0,r:30},{x:420,z:170,r:26},{x:-450,z:-200,r:26},{x:230,z:-480,r:26},{x:-210,z:450,r:26},{x:-420,z:300,r:34},{x:520,z:-260,r:24},{x:-560,z:-40,r:24}];
+var ZONES_PLATES=[{x:0,z:0,r:30},{x:420,z:170,r:26},{x:-450,z:-200,r:26},{x:230,z:-480,r:26},{x:-210,z:450,r:26},{x:-420,z:300,r:34},{x:520,z:-260,r:24},{x:-560,z:-40,r:24},{x:6,z:-55,r:24},{x:6,z:-105,r:24},{x:6,z:-155,r:24}];
 function hauteur(x,z){
  var h=hauteurBrute(x,z);
  for(var i=0;i<ZONES_PLATES.length;i++){var zp=ZONES_PLATES[i];var d=Math.sqrt(dist2(x,z,zp.x,zp.z));
@@ -853,6 +853,17 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  var stG=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.1,0.85),mF);
  stG.position.set(-1.05,1.62,-3.15);stG.rotation.y=0.42;g.add(stG);
  var stD=stG.clone();stD.position.x=1.05;stD.rotation.y=-0.42;g.add(stD);
+ var intakeG=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.5,2.2),mF2);
+ intakeG.position.set(-0.68,1.35,1.6);g.add(intakeG);
+ var intakeD=intakeG.clone();intakeD.position.x=0.68;g.add(intakeD);
+ var siege=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.62,0.4),new THREE.MeshStandardMaterial({color:0x1a1c20,roughness:0.7}));
+ siege.position.set(0,1.75,1.25);g.add(siege);
+ var appui=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.3,0.14),new THREE.MeshStandardMaterial({color:0x24262a,roughness:0.7}));
+ appui.position.set(0,2.05,1.12);g.add(appui);
+ var ventral=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.75,1.3),mF2);
+ ventral.position.set(0,0.95,-1.6);ventral.rotation.x=0.18;g.add(ventral);
+ var antenne=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.28,0.5),mF2);
+ antenne.position.set(0,2.2,-0.4);g.add(antenne);
  var tuy=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.42,0.7,14),new THREE.MeshStandardMaterial({color:0x24262a,metalness:0.92,roughness:0.3}));
  tuy.rotation.x=Math.PI/2;tuy.position.set(0,1.5,-3.72);g.add(tuy);
  var buse=new THREE.Mesh(new THREE.CircleGeometry(0.36,14),new THREE.MeshBasicMaterial({color:0x6e3418}));
@@ -870,10 +881,55 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  obstacles.push(ob);
  jets.push({x:x,z:z,ang:ang,g:g,ob:ob});
 }
- avionChasse(11,-11,2.65);
- avionChasse(17,-16,2.75);
- avionChasse(-3,-18,-2.9);
  ombreJet=ombrePortee(10);scene.add(ombreJet);
+ /* Piste de decollage : 3 dalles alignees vers le sud + marquages + feux de bord */
+ var PISTE=[[6,-52],[6,-102],[6,-152]];
+ for(var ppi=0;ppi<PISTE.length;ppi++){
+  var ph=hauteur(PISTE[ppi][0],PISTE[ppi][1]);
+  var dal=new THREE.Mesh(new THREE.BoxGeometry(15,0.26,56),mAsph);
+  dal.position.set(PISTE[ppi][0],ph,PISTE[ppi][1]);dal.receiveShadow=true;scene.add(dal);
+  for(var tz=-20;tz<=20;tz+=8){
+   var tire=new THREE.Mesh(new THREE.PlaneGeometry(0.5,3.4),new THREE.MeshBasicMaterial({color:0xd8d8c8}));
+   tire.rotation.x=-Math.PI/2;
+   tire.position.set(PISTE[ppi][0],ph+0.15,PISTE[ppi][1]+tz);scene.add(tire);
+  }
+  for(var luz=-24;luz<=24;luz+=12){
+   var lg=new THREE.Mesh(new THREE.SphereGeometry(0.14,6,6),new THREE.MeshBasicMaterial({color:0xffd9a0}));
+   lg.position.set(PISTE[ppi][0]-7.8,ph+0.3,PISTE[ppi][1]+luz);scene.add(lg);
+   var ld=lg.clone();ld.position.x=PISTE[ppi][0]+7.8;scene.add(ld);
+  }
+ }
+ var thr=hauteur(6,-26);
+ for(var tst=-3;tst<=3;tst++){
+  var thrS=new THREE.Mesh(new THREE.PlaneGeometry(1.1,7),new THREE.MeshBasicMaterial({color:0xd8d8c8}));
+  thrS.rotation.x=-Math.PI/2;thrS.position.set(6+tst*2.0,thr+0.15,-28);scene.add(thrS);
+ }
+ /* Manche a air */
+ var mw=hauteur(15,-56);
+ var potW=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,4.5,6),mMetalC);
+ potW.position.set(15,mw+2.25,-56);scene.add(potW);
+ var chaussette=new THREE.Mesh(new THREE.ConeGeometry(0.45,1.6,8,1,true),new THREE.MeshStandardMaterial({color:0xe07020,roughness:0.8,side:THREE.DoubleSide}));
+ chaussette.rotation.z=Math.PI/2;chaussette.rotation.y=0.4;chaussette.position.set(14.0,mw+4.2,-56);scene.add(chaussette);
+ obstacles.push({x:15,z:-56,r:0.6,arbre:false});
+ /* Hangar ouvert + reservoirs de carburant */
+ var hg=hauteur(20,-42);
+ var hG=new THREE.Mesh(new THREE.BoxGeometry(0.5,5.2,11),mMetal);
+ hG.position.set(25.6,hg+2.6,-42);hG.castShadow=true;scene.add(hG);
+ var hF=hG.clone();hF.position.x=14.4;scene.add(hF);
+ var hT=new THREE.Mesh(new THREE.BoxGeometry(12,0.5,11.6),mMetalC);
+ hT.position.set(20,hg+5.4,-42);hT.castShadow=true;scene.add(hT);
+ var hArc=new THREE.Mesh(new THREE.CylinderGeometry(6.2,6.2,12,14,1,true,0,Math.PI),mMetal);
+ hArc.rotation.z=Math.PI/2;hArc.rotation.y=Math.PI/2;hArc.position.set(20,hg+5.4,-42);hArc.scale.y=0.55;
+ hArc.material=mMetal.clone();hArc.material.side=THREE.DoubleSide;scene.add(hArc);
+ for(var fi=0;fi<3;fi++){
+  var res=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,1.8,12),mRouille);
+  res.rotation.z=Math.PI/2;res.position.set(23,hg+0.7,-47.5+fi*1.6);res.castShadow=true;scene.add(res);
+ }
+ obstacles.push({x:20,z:-42,r:5.6,arbre:false});
+ /* Avions alignes sur la piste, nez vers le sud (angle PI) */
+ avionChasse(2.6,-38,Math.PI);
+ avionChasse(9.4,-38,Math.PI);
+ avionChasse(16.5,-49,Math.PI*0.82);
  var REMP2=19;
  for(var wi2=0;wi2<16;wi2++){
   var wa2=wi2/16*Math.PI*2;
@@ -1023,6 +1079,29 @@ function majJet(dt){
  jet.z+=Math.cos(jet.angle)*jet.speed*dt;
  jet.x=clamp(jet.x,-DEMI-800,DEMI+800);jet.z=clamp(jet.z,-DEMI-800,DEMI+800);
  jet.vy=(jet.y-py)/Math.max(dt,0.001);
+ if(jet.y<=sol+0.01&&py>sol+0.6&&jet.vy<-16){
+  degatsJoueur(10);sCrash();secoue(0.5);
+  fumee(jet.x,jet.y+1,jet.z,3);
+ }
+ var hAv=hauteur(jet.x+Math.sin(jet.angle)*3.2,jet.z+Math.cos(jet.angle)*3.2);
+ if(hAv>jet.y+1.2&&jet.speed>20){
+  degatsJoueur(12);sCrash();secoue(0.55);
+  etincelles(jet.x+Math.sin(jet.angle)*3,jet.y+0.5,jet.z+Math.cos(jet.angle)*3,10);
+  jet.speed*=0.3;
+ }
+ if(jet.y<sol+3.5){
+  for(var oi=0;oi<obstacles.length;oi++){var oo=obstacles[oi];
+   var ddx=jet.x-oo.x,ddz=jet.z-oo.z,rr2=oo.r+2.4,dq=ddx*ddx+ddz*ddz;
+   if(dq<rr2*rr2){
+    var ddq=Math.sqrt(dq)||0.01;
+    degatsJoueur(16);sCrash();secoue(0.6);
+    etincelles(jet.x,jet.y+0.5,jet.z,12);
+    jet.speed*=-0.25;
+    jet.x=oo.x+ddx/ddq*rr2;jet.z=oo.z+ddz/ddq*rr2;
+    break;
+   }
+  }
+ }
  jet.g.position.set(jet.x,jet.y,jet.z);
  jet.g.rotation.y=jet.angle;
  jet.g.rotation.x=lerp(jet.g.rotation.x,clamp(jet.vy*0.028,-0.55,0.55),clamp(dt*4,0,1));
