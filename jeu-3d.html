@@ -83,13 +83,14 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
  <button onclick="location.reload()">REJOUER</button>
 </div>
 <noscript><div style="background:#7a1020;color:#fff;font:bold 16px Georgia,serif;padding:14px;text-align:center">JavaScript est désactivé : le jeu ne peut pas démarrer.</div></noscript>
-<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
 <script>if(typeof THREE==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')}</script>
 <script>
 var diag=document.getElementById('diag');
 function stg(s){try{diag.innerHTML='La Dernière Route 3D — '+s}catch(e){}}
 function fail(s){try{diag.style.background='#7a1020';diag.style.borderColor='#ff6b6b';diag.innerHTML=s}catch(e){}}
 window.addEventListener('error',function(ev){try{fail('Erreur : '+(ev.message||ev.type)+' (ligne '+(ev.lineno||'?')+') — dites ce texte à l\'assistant')}catch(e){}});
+window.addEventListener('unhandledrejection',function(ev){try{fail('Erreur promesse : '+(ev.reason&&ev.reason.message||ev.reason))}catch(e){}});
 stg('initialisation');
 
 /* ============ OUTILS ============ */
@@ -173,7 +174,7 @@ stg('construction du monde');
 /* ============ RENDU ============ */
 var canvas=document.getElementById('c');
 var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -214,7 +215,7 @@ var tCube=0.5;
 var hemi=new THREE.HemisphereLight(0xbfd8ff,0x3a4632,0.55);scene.add(hemi);
 var soleil=new THREE.DirectionalLight(0xffeecc,1.5);
 soleil.castShadow=true;
-soleil.shadow.mapSize.set(4096,4096);
+soleil.shadow.mapSize.set(3072,3072);
 soleil.shadow.camera.near=10;soleil.shadow.camera.far=420;
 soleil.shadow.camera.left=-75;soleil.shadow.camera.right=75;soleil.shadow.camera.top=75;soleil.shadow.camera.bottom=-75;
 soleil.shadow.bias=-0.0007;soleil.shadow.normalBias=0.03;
@@ -1600,6 +1601,7 @@ var horloge=new THREE.Clock(),horlogeTime=0;
 camera.rotation.order='YXZ';
 majArme();
 function boucle(){
+ try{
  requestAnimationFrame(boucle);
  var dt=Math.min(horloge.getDelta(),0.05);
  horlogeTime+=dt;
@@ -1662,7 +1664,15 @@ function boucle(){
   if(tc.life>0){tc.life-=dt;tc.line.material.opacity=Math.max(tc.life/0.09,0)*0.9}
  }
  if(composer)composer.render();else renderer.render(scene,camera);
+ }catch(errB){
+ fail('Erreur boucle : '+(errB.message||errB)+' — dites ce texte à l\'assistant');
+ }
 }
+canvas.addEventListener('webglcontextlost',function(ev){
+ ev.preventDefault();
+ fail('Le graphique a sature (memoire GPU). Rechargez avec Ctrl+F5 — le jeu a reduit la qualite pour eviter cela.');
+});
+canvas.addEventListener('webglcontextrestored',function(){diag.style.display='none';});
 window.addEventListener('resize',function(){
  camera.aspect=window.innerWidth/window.innerHeight;
  camera.updateProjectionMatrix();
