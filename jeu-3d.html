@@ -103,6 +103,7 @@ function vnoise(x,y){var xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
  var u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
  return lerp(lerp(hash2(xi,yi),hash2(xi+1,yi),u),lerp(hash2(xi,yi+1),hash2(xi+1,yi+1),u),v)}
 function fbm(x,y){return vnoise(x,y)*0.55+vnoise(x*2.1,y*2.1)*0.28+vnoise(x*4.3,y*4.3)*0.17}
+function distSeg(px,pz,ax,az,bx,bz){var dx=bx-ax,dz=bz-az;var t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1),0,1);return Math.sqrt(dist2(px,pz,ax+dx*t,az+dz*t))}
 
 /* ============ TERRAIN ============ */
 var DEMI=600;
@@ -178,7 +179,7 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
+renderer.toneMappingExposure=1.12;
 var scene=new THREE.Scene();
 scene.fog=new THREE.FogExp2(0x9db4c8,0.0016);
 var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,2400);
@@ -194,7 +195,7 @@ if(window.__bloomOK){
   composer.addPass(bloomPass);
   var gammaPass=new THREE.ShaderPass(THREE.GammaCorrectionShader||undefined);
   if(THREE.GammaCorrectionShader){composer.addPass(gammaPass)}
-  var vinPass=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 q=vUv-vec2(0.5);c.rgb*=1.0-smoothstep(0.32,0.75,length(q))*0.5;gl_FragColor=c;}'});
+  var vinPass=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 q=vUv-vec2(0.5);c.rgb=(c.rgb-vec3(0.5))*1.08+vec3(0.5);c.rgb*=1.0-smoothstep(0.32,0.75,length(q))*0.5;gl_FragColor=c;}'});
   composer.addPass(vinPass);
   if(THREE.FXAAShader){
    var fxp=new THREE.ShaderPass(THREE.FXAAShader);
@@ -252,7 +253,7 @@ var lucioles=null,offL=[];
 /* Nuages */
 var nuages=[];
 (function(){
- var mat=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0.55,depthWrite:false});
+ var mat=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0.55,depthWrite:false});window.mNuages=mat;
  for(var i=0;i<26;i++){
   var grp=new THREE.Group();
   var nb=3+Math.floor(Math.random()*4);
@@ -278,7 +279,7 @@ var geoT=new THREE.PlaneGeometry(DEMI*2,DEMI*2,SEG,SEG);
 geoT.rotateX(-Math.PI/2);
 var posT=geoT.attributes.position;
 var colT=new Float32Array(posT.count*3);
-var cHerbe=new THREE.Color(0x4e6b32),cHerbe2=new THREE.Color(0x6b7d3a),cRoche=new THREE.Color(0x6e6257),cSable=new THREE.Color(0x9a8a5e),cNeige=new THREE.Color(0xdfe5ea),tmpC=new THREE.Color();
+var cHerbe=new THREE.Color(0x4e6b32),cHerbe2=new THREE.Color(0x6b7d3a),cRoche=new THREE.Color(0x6e6257),cSable=new THREE.Color(0x9a8a5e),cNeige=new THREE.Color(0xdfe5ea),cPiste=new THREE.Color(0x7a6448),tmpC=new THREE.Color();
 for(var i=0;i<posT.count;i++){
  var x=posT.getX(i),z=posT.getZ(i);
  var h=hauteur(x,z);
@@ -286,6 +287,8 @@ for(var i=0;i<posT.count;i++){
  var pente=0;
  if(i>SEG&&i<(posT.count-SEG)){var hE=hauteur(x+3,z),hN=hauteur(x,z+3);pente=Math.abs(hE-h)+Math.abs(hN-h)}
  tmpC.copy(cHerbe).lerp(cHerbe2,vnoise(x*0.05,z*0.05));
+ var dR=Math.min(distSeg(x,z,0,0,290,120),distSeg(x,z,0,0,-310,-140),distSeg(x,z,0,0,150,-330),distSeg(x,z,0,0,-140,310));
+ if(dR<5.5)tmpC.lerp(cPiste,clamp((5.5-dR)/3.5,0,1)*0.85);
  if(h<-1.5)tmpC.lerp(cSable,clamp((-1.5-h)/3,0,1));
  if(h>26)tmpC.lerp(cRoche,clamp((h-26)/10,0,1));
  if(h>52)tmpC.lerp(cNeige,clamp((h-52)/14,0,1));
@@ -311,7 +314,7 @@ var haloSoleil=new THREE.Sprite(new THREE.SpriteMaterial({map:texHalo,transparen
 haloSoleil.scale.set(320,320,1);scene.add(haloSoleil);
 /* Touffes d'herbe */
 (function(){
- var N2=1500,gH=new THREE.ConeGeometry(0.16,0.6,4);gH.translate(0,0.3,0);
+ var N2=2600,gH=new THREE.ConeGeometry(0.16,0.6,4);gH.translate(0,0.3,0);
  var dummy=new THREE.Object3D();
  var iH=new THREE.InstancedMesh(gH,new THREE.MeshLambertMaterial({color:0x64803a}),N2);
  var k=0,ess=0;
@@ -324,6 +327,24 @@ haloSoleil.scale.set(320,320,1);scene.add(haloSoleil);
  dummy.scale.set(0.0001,0.0001,0.0001);dummy.position.set(0,-999,0);dummy.updateMatrix();
  for(var u=k;u<N2;u++)iH.setMatrixAt(u,dummy.matrix);
  iH.count=k;scene.add(iH);
+})();
+/* Fleurs */
+(function(){
+ var N=320,dummy=new THREE.Object3D();
+ var cols=[0xd84848,0xe8d24a,0xe8e8e0,0xc86ad8];
+ var geoF=new THREE.SphereGeometry(0.14,6,5);geoF.translate(0,0.5,0);
+ var im=new THREE.InstancedMesh(geoF,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7}),N);
+ var k=0,ess=0;
+ while(k<N&&ess<N*10){ess++;
+  var x=rand(-DEMI+30,DEMI-30),z=rand(-DEMI+30,DEMI-30);
+  if(!solLibre(x,z))continue;var h=hauteur(x,z);if(h<-0.5||h>24)continue;
+  dummy.position.set(x,h,z);dummy.scale.setScalar(rand(0.7,1.4));dummy.rotation.y=Math.random()*Math.PI;dummy.updateMatrix();
+  im.setColorAt(k,tmpC.setHex(cols[Math.floor(Math.random()*4)]));
+  im.setMatrixAt(k,dummy.matrix);k++;
+ }
+ dummy.scale.setScalar(0.0001);dummy.position.set(0,-999,0);dummy.updateMatrix();
+ for(var u=k;u<N;u++)im.setMatrixAt(u,dummy.matrix);
+ im.count=k;im.castShadow=false;im.receiveShadow=true;scene.add(im);
 })();
 /* Ombres de contact */
 var texOmbre=(function(){var cv=document.createElement('canvas');cv.width=cv.height=128;var g=cv.getContext('2d');
@@ -1101,6 +1122,7 @@ function majCiel(dt){
  soleil.castShadow=jour>0.22;
  lune.castShadow=jour<=0.22;
  hemi.intensity=0.14+jour*0.5;
+ mNuages.color.setHex(0xffffff).lerp(tmp1.setHex(0xff9a5a),crepi*0.5).lerp(tmp1.setHex(0x39415a),nuit*0.55);
  tmp2.copy(cNuitF).lerp(cJourF,jour).lerp(cCrepiF,crepi*0.55);
  scene.fog.color.copy(tmp2);
  tmp3.copy(cNuitH).lerp(cJourH,jour);
@@ -1108,7 +1130,7 @@ function majCiel(dt){
  tmp3.copy(cNuitB).lerp(cJourB,jour).lerp(cCrepiB,crepi*0.7);
  CIEL_MAT.uniforms.hBas.value.copy(tmp3);
  CIEL_MAT.uniforms.posSoleil.value.set(sx,sy,0.35).normalize();
- etoiles.material.opacity=(1-jour)*0.9;
+ etoiles.material.opacity=(1-jour)*0.9*(0.82+0.18*Math.sin(horlogeTime*2.2));
  var nuit=1-jour;
  car.phares[0].intensity=car.phares[1].intensity=(nuit>0.55&&!car.morte)?2.4:0;
  car.spots[0].intensity=(nuit>0.55&&!car.morte)?1.8:0;
@@ -1330,6 +1352,7 @@ function majNests(dt){
  for(var i=0;i<nests.length;i++){var n=nests[i];
   if(n.mort)continue;
   n.pulse+=dt;
+  if(Math.random()<dt*10)fumee(n.x+rand(-2.2,2.2),n.cy+0.5,n.z+rand(-2.2,2.2),1,true);
   var sc=1+Math.sin(n.pulse*4)*0.12;
   n.coeur.scale.set(sc,sc,sc);
   n.lum.intensity=1.2+Math.sin(n.pulse*4)*0.4;
