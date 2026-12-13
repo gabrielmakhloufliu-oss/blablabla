@@ -107,15 +107,15 @@ function fbm(x,y){return vnoise(x,y)*0.55+vnoise(x*2.1,y*2.1)*0.28+vnoise(x*4.3,
 function distSeg(px,pz,ax,az,bx,bz){var dx=bx-ax,dz=bz-az;var t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1),0,1);return Math.sqrt(dist2(px,pz,ax+dx*t,az+dz*t))}
 
 /* ============ TERRAIN ============ */
-var DEMI=600;
+var DEMI=900;
 function hauteurBrute(x,z){
  var h=fbm(x*0.008,z*0.008)*36-10;
  h+=Math.sin(x*0.02)*Math.cos(z*0.017)*3;
  var d=Math.sqrt(x*x+z*z);
- if(d>440){var t=(d-440)/160;h+=t*t*90}
+ if(d>640){var t=(d-640)/200;h+=t*t*110}
  return h;
 }
-var ZONES_PLATES=[{x:0,z:0,r:30},{x:290,z:120,r:26},{x:-310,z:-140,r:26},{x:150,z:-330,r:26},{x:-140,z:310,r:26},{x:-420,z:300,r:34}];
+var ZONES_PLATES=[{x:0,z:0,r:30},{x:420,z:170,r:26},{x:-450,z:-200,r:26},{x:230,z:-480,r:26},{x:-210,z:450,r:26},{x:-420,z:300,r:34},{x:520,z:-260,r:24},{x:-560,z:-40,r:24}];
 function hauteur(x,z){
  var h=hauteurBrute(x,z);
  for(var i=0;i<ZONES_PLATES.length;i++){var zp=ZONES_PLATES[i];var d=Math.sqrt(dist2(x,z,zp.x,zp.z));
@@ -182,8 +182,8 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
 var scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x9db4c8,0.0016);
-var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,2400);
+scene.fog=new THREE.FogExp2(0x9db4c8,0.00115);
+var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,3200);
 camera.position.set(0,8,14);
 
 /* Post-traitement bloom (lumière du soleil, feux, phares, yeux) */
@@ -315,7 +315,7 @@ var texSol=(function(){
   g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(Math.random()*256,Math.random()*256,2,2)}
  var t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(90,90);return t;
 })();
-var SEG=220;
+var SEG=240;
 var geoT=new THREE.PlaneGeometry(DEMI*2,DEMI*2,SEG,SEG);
 geoT.rotateX(-Math.PI/2);
 var posT=geoT.attributes.position;
@@ -331,7 +331,7 @@ for(var i=0;i<posT.count;i++){
  var bio=vnoise(x*0.0038+31.7,z*0.0038+11.3);
  if(bio>0.6)tmpC.lerp(cSavane,clamp((bio-0.6)/0.28,0,0.6));
  else if(bio<0.4)tmpC.lerp(cLande,clamp((0.4-bio)/0.28,0,0.5));
- var dR=Math.min(distSeg(x,z,0,0,290,120),distSeg(x,z,0,0,-310,-140),distSeg(x,z,0,0,150,-330),distSeg(x,z,0,0,-140,310));
+ var dR=Math.min(distSeg(x,z,0,0,420,170),distSeg(x,z,0,0,-450,-200),distSeg(x,z,0,0,230,-480),distSeg(x,z,0,0,-210,450));
  if(dR<5.5)tmpC.lerp(cPiste,clamp((5.5-dR)/3.5,0,1)*0.85);
  if(h<-1.5)tmpC.lerp(cSable,clamp((-1.5-h)/3,0,1));
  if(h>26)tmpC.lerp(cRoche,clamp((h-26)/10,0,1));
@@ -351,9 +351,9 @@ scene.add(terrain);
  var mM2=new THREE.MeshLambertMaterial({color:0xdfe5ea});
  for(var gi=0;gi<26;gi++){
   var a=gi/26*Math.PI*2+rand(-0.09,0.09);
-  var r0=rand(760,930);
+  var r0=rand(1080,1280);
   var mx=Math.cos(a)*r0,mz=Math.sin(a)*r0;
-  var h=rand(90,220),w=rand(90,190);
+  var h=rand(110,260),w=rand(110,220);
   var mont=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),mM1);
   mont.position.set(mx,h/2-18,mz);
   mont.rotation.y=Math.random()*Math.PI;
@@ -381,7 +381,7 @@ var haloSoleil=new THREE.Sprite(new THREE.SpriteMaterial({map:texHalo,transparen
 haloSoleil.scale.set(320,320,1);scene.add(haloSoleil);
 /* Touffes d'herbe */
 (function(){
- var N2=3600,gH=new THREE.ConeGeometry(0.16,0.6,5);gH.translate(0,0.3,0);
+ var N2=5200,gH=new THREE.ConeGeometry(0.16,0.6,5);gH.translate(0,0.3,0);
  var dummy=new THREE.Object3D();
  var iH=new THREE.InstancedMesh(gH,new THREE.MeshLambertMaterial({color:0x64803a}),N2);iH.name='herbe';
  var k=0,ess=0;
@@ -402,7 +402,7 @@ haloSoleil.scale.set(320,320,1);scene.add(haloSoleil);
 })();
 /* Fleurs */
 (function(){
- var N=450,dummy=new THREE.Object3D();
+ var N=700,dummy=new THREE.Object3D();
  var cols=[0xd84848,0xe8d24a,0xe8e8e0,0xc86ad8];
  var geoF=new THREE.SphereGeometry(0.14,6,5);geoF.translate(0,0.5,0);
  var im=new THREE.InstancedMesh(geoF,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7}),N);im.name='fleurs';
@@ -453,7 +453,7 @@ var mFeuill2=new THREE.MeshStandardMaterial({color:0x3f6428,roughness:0.9,map:te
 var mRoche=new THREE.MeshStandardMaterial({color:0x77706a,roughness:0.95,map:texRoche});
 function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES_PLATES[i].x,ZONES_PLATES[i].z)<(ZONES_PLATES[i].r+8)*(ZONES_PLATES[i].r+8))return false}return true}
 (function(){
- var N=450,dummy=new THREE.Object3D();
+ var N=650,dummy=new THREE.Object3D();
  var gT=new THREE.CylinderGeometry(0.45,0.7,5,10);gT.translate(0,2.5,0);
  var gF=new THREE.ConeGeometry(3.1,7.5,12);gF.translate(0,7.6,0);
  var gF2=new THREE.ConeGeometry(2.0,4.6,12);gF2.translate(0,11.2,0);
@@ -501,7 +501,7 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
 /* Arbres morts */
 (function(){
  var mSec=new THREE.MeshStandardMaterial({color:0x4a3a2a,roughness:0.95});
- for(var di=0;di<9;di++){
+ for(var di=0;di<18;di++){
   var x=rand(-DEMI+60,DEMI-60),z=rand(-DEMI+60,DEMI-60);
   if(!solLibre(x,z))continue;var h=hauteur(x,z);if(h<-0.5||h>30)continue;
   var g=new THREE.Group();
@@ -514,7 +514,7 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
 })();
 /* Rochers */
 (function(){
- var N=180,g=new THREE.DodecahedronGeometry(1,0),dummy=new THREE.Object3D();
+ var N=260,g=new THREE.DodecahedronGeometry(1,0),dummy=new THREE.Object3D();
  var im=new THREE.InstancedMesh(g,mRoche,N);im.name='rochers';var k=0,essais=0;
  while(k<N&&essais<N*10){essais++;
   var x=rand(-DEMI+30,DEMI-30),z=rand(-DEMI+30,DEMI-30);
@@ -940,6 +940,7 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT
   obstacles.push({x:px9,z:pz9,r:2.2,arbre:false});
  }
  scene.add(carG);
+ carG.traverse(function(o){o.frustumCulled=false});
  carG.traverse(function(o){
   if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){o.material.envMap=cubeRT.texture;o.material.envMapIntensity=0.9}
  });
@@ -1157,7 +1158,7 @@ function blesserMonstre(m,dmg,dir){
 }
 var nests=[];
 function nestsVivants(){var v=[];for(var i=0;i<nests.length;i++)if(!nests[i].mort)v.push(nests[i]);return v}
-var NESTS_POS=[[290,120],[-310,-140],[150,-330],[-140,310]];
+var NESTS_POS=[[420,170],[-450,-200],[230,-480],[-210,450]];
 (function(){
  for(var i=0;i<NESTS_POS.length;i++){
   var x=NESTS_POS[i][0],z=NESTS_POS[i][1],h=hauteur(x,z);
@@ -1312,7 +1313,7 @@ function degatsJoueur(d){
 /* ============ MINIMAP ============ */
 var carte=document.getElementById('carte'),ctx=carte.getContext('2d');
 function dessinerCarte(){
- var S=carte.width,ech=S/1300;
+ var S=carte.width,ech=S/1900;
  function mx(x){return (x+650)*ech}
  function mz(z){return (z+650)*ech}
  ctx.clearRect(0,0,S,S);
@@ -1737,9 +1738,12 @@ function majCamera(dt){
  if(joueur.enVoiture){
   var fx=Math.sin(car.angle),fz=Math.cos(car.angle);
   var dx=car.x-fx*9.2,dz=car.z-fz*9.2,dy=hauteur(car.x,car.z)+4.4;
-  camera.position.x=lerp(camera.position.x,dx,clamp(dt*4.5,0,1));
-  camera.position.y=lerp(camera.position.y,dy,clamp(dt*4.5,0,1));
-  camera.position.z=lerp(camera.position.z,dz,clamp(dt*4.5,0,1));
+  var cf=clamp(dt*(4.5+Math.abs(car.speed)*0.35),0,1);
+  camera.position.x=lerp(camera.position.x,dx,cf);
+  camera.position.y=lerp(camera.position.y,dy,cf);
+  camera.position.z=lerp(camera.position.z,dz,cf);
+  var hc=hauteur(camera.position.x,camera.position.z)+2.6;
+  if(camera.position.y<hc)camera.position.y=hc;
   camera.lookAt(car.x+fx*6,hauteur(car.x,car.z)+2,car.z+fz*6);
   camera.fov=lerp(camera.fov,66+Math.min(Math.abs(car.speed)*0.28,20),clamp(dt*3,0,1));
   camera.updateProjectionMatrix();
