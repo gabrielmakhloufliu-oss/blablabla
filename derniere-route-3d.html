@@ -68,13 +68,11 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 </div>
 <noscript><div style="background:#7a1020;color:#fff;font:bold 16px Georgia,serif;padding:14px;text-align:center">JavaScript est désactivé : le jeu ne peut pas démarrer.</div></noscript>
 <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script>if(typeof THREE==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')}</script>
 <script>
-'use strict';
 var diag=document.getElementById('diag');
 function stg(s){try{diag.innerHTML='La Dernière Route 3D — '+s}catch(e){}}
 function fail(s){try{diag.style.background='#7a1020';diag.style.borderColor='#ff6b6b';diag.innerHTML=s}catch(e){}}
-stg('initialisation');
-if(typeof THREE==='undefined'){fail('Impossible de charger la bibliothèque Three.js. Vérifiez votre connexion internet puis rechargez (Ctrl+F5).');return;}
 
 /* ============ OUTILS ============ */
 function clamp(v,a,b){return v<a?a:(v>b?b:v)}
@@ -149,7 +147,7 @@ window.__bloomOK=false;
 <script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js" onerror="window.__bloomOK=false"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js" onerror="window.__bloomOK=false"></script>
 <script>
-if(typeof THREE.EffectComposer!=='undefined'&&typeof THREE.RenderPass!=='undefined'&&typeof THREE.UnrealBloomPass!=='undefined'&&typeof THREE.ShaderPass!=='undefined'&&typeof THREE.CopyShader!=='undefined'&&typeof THREE.LuminosityHighPassShader!=='undefined'&&typeof THREE.GammaCorrectionShader!=='undefined'){window.__bloomOK=true}
+if(typeof THREE==='undefined'){fail('Impossible de charger la bibliothèque Three.js. Vérifiez votre connexion internet puis rechargez avec Ctrl+F5.');}else{if(typeof THREE.EffectComposer!=='undefined'&&typeof THREE.RenderPass!=='undefined'&&typeof THREE.UnrealBloomPass!=='undefined'&&typeof THREE.ShaderPass!=='undefined'&&typeof THREE.CopyShader!=='undefined'&&typeof THREE.LuminosityHighPassShader!=='undefined'&&typeof THREE.GammaCorrectionShader!=='undefined'){window.__bloomOK=true}
 stg('construction du monde');
 
 /* ============ RENDU ============ */
@@ -1144,4 +1142,5 @@ document.getElementById('jouer').addEventListener('click',function(){
  setTimeout(function(){toast('Cliquez sur l\'écran pour activer la visée, puis E près du 4x4 pour partir !')},600);
 });
 boucle();
+}
 </script></body></html>
