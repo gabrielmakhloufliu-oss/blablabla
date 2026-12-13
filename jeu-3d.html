@@ -28,9 +28,9 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 #croix::before,#croix::after{content:'';position:absolute;background:rgba(255,255,255,.85)}
 #croix::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
 #croix::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
-#pointRouge{top:50%;left:50%;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ff2015 30%,rgba(255,32,21,.45) 70%,transparent 100%);box-shadow:0 0 10px 3px rgba(255,40,20,.65);opacity:0;transition:opacity .15s}
+#pointRouge{z-index:16;top:50%;left:50%;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ff2015 30%,rgba(255,32,21,.45) 70%,transparent 100%);box-shadow:0 0 10px 3px rgba(255,40,20,.65);opacity:0;transition:opacity .15s}
 #degats{inset:0;box-shadow:inset 0 0 140px 40px rgba(200,20,20,0);transition:box-shadow .25s}
-#lunette{inset:0;opacity:0;transition:opacity .15s;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 23%,rgba(0,0,0,.97) 26%)}
+#lunette{inset:0;z-index:14;opacity:0;transition:opacity .15s;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 23%,rgba(0,0,0,.97) 26%)}
 #toasts{top:80px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
 .toast{background:rgba(20,26,20,.9);border:1px solid #4a5a45;border-radius:8px;padding:7px 16px;font-size:14px;color:#dff0d8;animation:tf 3.4s forwards}
 @keyframes tf{0%{opacity:0;transform:translateY(-8px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
@@ -1330,7 +1330,7 @@ function boucle(){
   }
   document.getElementById('lunette').style.opacity=(visee&&A().scope&&!joueur.enVoiture&&joueur.vivant)?1:0;
   elCroix.style.opacity=(!joueur.enVoiture&&joueur.vivant&&!(visee&&A().scope))?0.85:0;
-  document.getElementById('pointRouge').style.opacity=(!joueur.enVoiture&&joueur.vivant&&!(visee&&A().scope))?1:0;
+  document.getElementById('pointRouge').style.opacity=(!joueur.enVoiture&&joueur.vivant)?1:0;
   majEau();
   majVoiture(dt);
   majJoueur(dt);
