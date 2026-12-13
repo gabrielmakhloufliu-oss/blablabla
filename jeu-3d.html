@@ -1195,7 +1195,7 @@ eauMat.envMap=cubeRT.texture;eauMat.envMapIntensity=0.9;
 
 /* ============ VOITURE : PORSCHE 911 ============ */
 var carG=new THREE.Group();
-var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT:0};
+var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT:0,y:hauteur(4,6),vy:0,air:false};
 (function(){
  var mCar=new THREE.MeshPhysicalMaterial({color:0xd5001c,metalness:0.9,roughness:0.12,clearcoat:1.0,clearcoatRoughness:0.05,reflectivity:1.0});
  var mCarF=new THREE.MeshPhysicalMaterial({color:0x14161a,metalness:0.85,roughness:0.22,clearcoat:0.8,clearcoatRoughness:0.12});
@@ -1992,7 +1992,7 @@ function majVoiture(dt){
   car.respawn-=dt;
   if(Math.random()<dt*8)fumee(car.x,hauteur(car.x,car.z)+1.5,car.z,1,true);
   if(car.respawn<=0){
-   car.morte=false;car.hp=100;car.x=6;car.z=8;car.angle=0.6;car.speed=0;
+   car.morte=false;car.hp=100;car.x=6;car.z=8;car.angle=0.6;car.speed=0;car.air=false;car.vy=0;car.y=hauteur(6,8);
    carG.children[0].material.color.set(0xd5001c);
    carG.children[1].material.color.set(0x14161a);
    toast('Nouvelle Porsche 911 livrée au camp !');majBarres();
@@ -2061,16 +2061,47 @@ function majVoiture(dt){
    if(n.hp<=0)detruireNid(n);
   }
  }
- var h=hauteur(car.x,car.z);
+ var solC=hauteur(car.x,car.z);
  var fx=Math.sin(car.angle),fz=Math.cos(car.angle);
- var hf=hauteur(car.x+fx*2.2,car.z+fz*2.2),hb=hauteur(car.x-fx*2.2,car.z-fz*2.2);
+ if(!car.air&&!car.morte&&enV){
+  var hAv2=hauteur(car.x+fx*2.8,car.z+fz*2.8);
+  var pente2=(hAv2-solC)/2.8;
+  if(pente2>0.48){
+   var frein2=clamp((pente2-0.48)*1.6,0,0.9);
+   car.speed*=Math.max(0.1,1-frein2*dt*12);
+   if(pente2>0.8)car.speed*=Math.pow(0.05,dt);
+  }
+ }
+ var py2c=car.y;
+ if(car.air){
+  car.vy-=26*dt;car.y+=car.vy*dt;
+  if(car.y<=solC){
+   var imp=-car.vy;
+   car.y=solC;car.air=false;
+   if(imp>12){degatsVoiture(Math.min(28,(imp-12)*1.8));sCrash();secoue(0.55);fumee(car.x,solC+0.6,car.z,4)}
+   else if(imp>5){bruit(0.1,0.22,420);secoue(0.3)}
+   car.speed*=0.95;
+  }
+ }else{
+  var dyT=(solC-py2c)/Math.max(dt,0.001);
+  if(dyT<car.vy-8.5&&Math.abs(car.speed)>11&&!car.morte){
+   car.air=true;car.y=py2c;
+   bruit(0.08,0.1,600);
+  }else{
+   car.vy=clamp(dyT,-26,17);
+   car.y=solC;
+  }
+ }
+ var hf=hauteur(car.x+fx*2.2,car.z+fz*2.2),hb2=hauteur(car.x-fx*2.2,car.z-fz*2.2);
  var lx=Math.cos(car.angle),lz=-Math.sin(car.angle);
  var hl=hauteur(car.x+lx*1.1,car.z+lz*1.1),hr=hauteur(car.x-lx*1.1,car.z-lz*1.1);
- carG.position.set(car.x,lerp(carG.position.y,h,clamp(dt*10,0,1))+(enV?Math.sin(horlogeTime*17)*0.02*Math.min(Math.abs(car.speed)/22,1):0),car.z);
+ var vib=enV&&!car.air?Math.sin(horlogeTime*17)*0.02*Math.min(Math.abs(car.speed)/22,1):0;
+ carG.position.set(car.x,car.y+vib,car.z);
  carG.rotation.y=car.angle;
- carG.rotation.x=Math.atan2(hb-hf,4.4);
- carG.rotation.z=Math.atan2(hl-hr,2.3);
- ombreVoiture.position.set(car.x,carG.position.y+0.07,car.z);
+ var cibleP=car.air?clamp(-car.vy*0.045,-0.45,0.5):Math.atan2(hb2-hf,4.4);
+ carG.rotation.x=lerp(carG.rotation.x,cibleP,clamp(dt*6,0,1));
+ carG.rotation.z=car.air?lerp(carG.rotation.z,0,clamp(dt*2,0,1)):Math.atan2(hl-hr,2.3);
+ ombreVoiture.position.set(car.x,solC+0.08,car.z);
  for(var w=0;w<4;w++){
   car.roues[w].rotation.x+=car.speed*dt*1.9;
   if(w<2)car.roues[w].rotation.y=steerVis;
