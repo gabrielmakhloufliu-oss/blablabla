@@ -1823,6 +1823,10 @@ window.addEventListener('keydown',function(e){
  if(!joue)return;
  if(e.code==='KeyM'){sonOn=!sonOn;toast(sonOn?'Son activé':'Son coupé');if(!sonOn&&engGain)engGain.gain.value=0}
  if(e.code==='KeyR')recharger();
+ if(e.code==='Space'&&!e.repeat&&joueur.enVoiture&&!car.morte&&!car.air){
+  car.air=true;car.vy=8+Math.abs(car.speed)*0.07;
+  bruit(0.09,0.15,500);
+ }
  if(e.code==='KeyE')actionE();
  if(e.code==='Digit1')changerArme(0);
  if(e.code==='Digit2')changerArme(1);
@@ -2527,6 +2531,7 @@ document.getElementById('jouer').addEventListener('click',function(){
  majObjectif();
  setTimeout(function(){toast('Cliquez sur l\'écran pour activer la visée, puis E près du 4x4 pour partir !')},600);
  setTimeout(function(){toast('Avions de chasse : grande porte SUD de la base, piste avec balises oranges — E pour monter !')},3200);
+ setTimeout(function(){toast('Astuce rallye : tape Espace (coup rapide) pour sauter avec la voiture — plus tu vas vite, plus tu voles !')},6400);
 });
 boucle();
 }
