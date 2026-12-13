@@ -577,6 +577,19 @@ var feuLum=new THREE.PointLight(0xff8830,1.2,26,2);feuLum.position.set(3,hauteur
  var caisse=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.4,1.4),mCaisse);
  caisse.position.set(6,hauteur(7,2)+0.7,2);caisse.castShadow=true;scene.add(caisse);
  var caisse2=caisse.clone();caisse2.position.set(7.2,hauteur(7.2,3.4)+0.7,3.4);caisse2.rotation.y=0.6;scene.add(caisse2);
+ var mBaril=new THREE.MeshStandardMaterial({color:0x7a3b2a,roughness:0.6,metalness:0.4});
+ var br1=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.9,10),mBaril);
+ br1.position.set(9,hauteur(9,0)+0.45,0);br1.castShadow=true;scene.add(br1);
+ var br2=br1.clone();br2.position.set(9.9,hauteur(9.9,0.9)+0.45,0.9);scene.add(br2);
+ var mat1=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.1,9,6),mTronc);
+ mat1.position.set(-8,hauteur(-8,-1)+4.5,-1);mat1.castShadow=true;scene.add(mat1);
+ var luzR=new THREE.Mesh(new THREE.SphereGeometry(0.14,8,8),new THREE.MeshBasicMaterial({color:0xff2020}));
+ luzR.position.set(-8,hauteur(-8,-1)+9.1,-1);scene.add(luzR);
+ window.luzR=luzR;
+ var drapeau=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.55,0.02),new THREE.MeshStandardMaterial({color:0xd9772a,roughness:0.8}));
+ drapeau.position.set(-7.5,hauteur(-8,-1)+8.3,-1);scene.add(drapeau);
+ obstacles.push({x:-8,z:-1,r:0.5,arbre:false});
+ obstacles.push({x:9,z:0,r:0.7,arbre:false});
  obstacles.push({x:3,z:-2,r:0.9,arbre:false});
  obstacles.push({x:-5,z:-6,r:2.7,arbre:false});
  obstacles.push({x:6,z:2,r:1.2,arbre:false});
@@ -681,6 +694,35 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[]};
   cal.position.set((ci%2===0)?-0.82:0.82,0.46,(ci<2)?1.5:-1.5);
   carG.add(cal);
  }
+ var lip=new THREE.Mesh(new THREE.BoxGeometry(2.1,0.06,0.3),mCarF);
+ lip.position.set(0,0.3,2.35);carG.add(lip);
+ var ai1=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.22,0.12),mCarF);
+ ai1.position.set(-0.6,0.55,2.31);carG.add(ai1);
+ var ai2=ai1.clone();ai2.position.x=0.6;carG.add(ai2);
+ var diff=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.18,0.25),mCarF);
+ diff.position.set(0,0.3,-2.3);carG.add(diff);
+ for(var fn9=0;fn9<3;fn9++){
+  var fin=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.16,0.3),mCarF);
+  fin.position.set(-0.5+fn9*0.5,0.28,-2.32);carG.add(fin);
+ }
+ var lc1=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.025,1.8),mJante);
+ lc1.position.set(-1.03,0.72,0);carG.add(lc1);
+ var lc2=lc1.clone();lc2.position.x=1.03;carG.add(lc2);
+ var dm1=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.4,0.02),mCarF);
+ dm1.position.set(-1.035,0.75,0.55);carG.add(dm1);
+ var dm2=dm1.clone();dm2.position.z=-0.35;carG.add(dm2);
+ var dm3=dm1.clone();dm3.position.x=1.035;carG.add(dm3);
+ var dm4=dm2.clone();dm4.position.x=1.035;carG.add(dm4);
+ var hau1=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,1.3),mCar);
+ hau1.position.set(-0.95,0.68,-1.5);hau1.castShadow=true;carG.add(hau1);
+ var hau2=hau1.clone();hau2.position.x=0.95;carG.add(hau2);
+ var an1=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.03,8,16),mCarF);
+ an1.position.set(-0.62,0.82,2.24);carG.add(an1);
+ var an2=an1.clone();an2.position.x=0.62;carG.add(an2);
+ var badge=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.06,0.02),mJante);
+ badge.position.set(0,0.86,-2.3);carG.add(badge);
+ var recu=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.06,0.03),new THREE.MeshBasicMaterial({color:0xe8e8e0}));
+ recu.position.set(0.55,0.66,-2.3);carG.add(recu);
  var phareG=new THREE.SpotLight(0xfff2c0,0,80,0.46,0.45,1.2);
  phareG.position.set(-0.62,0.9,2.1);carG.add(phareG);
  phareG.target.position.set(-0.62,-0.3,16);carG.add(phareG.target);
@@ -780,6 +822,19 @@ var modelesArmes=[],flashArme=new THREE.PointLight(0xffc866,0,18,2);
  var cr3=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.14,0.26),mBois);cr3.position.set(0,-0.04,0.3);g3.add(cr3);
  g3.position.set(0.22,-0.2,-0.4);
  modelesArmes=[g0,g1,g2,g3];
+ var mRail=new THREE.MeshStandardMaterial({color:0x15171a,metalness:0.7,roughness:0.4});
+ for(var wd=0;wd<4;wd++){
+  var rail=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.015,0.3),mRail);
+  rail.position.set(0,0.075,-0.25);modelesArmes[wd].add(rail);
+  var trg=new THREE.Mesh(new THREE.TorusGeometry(0.035,0.008,6,10),mRail);
+  trg.position.set(0,-0.06,-0.1);trg.rotation.y=Math.PI/2;modelesArmes[wd].add(trg);
+ }
+ var mag0=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.16,0.07),mRail);mag0.rotation.x=0.25;mag0.position.set(0,-0.12,-0.12);g0.add(mag0);
+ var mag2=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.1,0.05),mRail);mag2.position.set(0,-0.13,0.06);g2.add(mag2);
+ var mag3=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.12,0.06),mRail);mag3.position.set(0,-0.11,-0.05);g3.add(mag3);
+ var bip1=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.18,4),mRail);bip1.position.set(-0.04,-0.08,-0.68);bip1.rotation.z=0.4;g3.add(bip1);
+ var bip2=bip1.clone();bip2.position.x=0.04;bip2.rotation.z=-0.4;g3.add(bip2);
+ var lent=new THREE.Mesh(new THREE.SphereGeometry(0.028,8,8),new THREE.MeshBasicMaterial({color:0x3a7bd5}));lent.position.set(0,0.095,-0.24);g3.add(lent);
  var mRD=new THREE.MeshBasicMaterial({color:0xff2418});
  var posRD=[[0.005,0.105,-0.3],[0.005,0.115,-0.25],[0.005,0.065,-0.12],[0,0.095,-0.26]];
  for(var d=0;d<4;d++){
@@ -1527,6 +1582,7 @@ function boucle(){
   p9.setXYZ(0,ox-wx,oy+fl2,oz-wz);p9.setXYZ(1,ox+wx,oy+fl2,oz+wz);p9.needsUpdate=true;
  }
  feuLum.intensity=1.1+Math.sin(horlogeTime*11)*0.25+Math.sin(horlogeTime*23)*0.12;
+ if(window.luzR)window.luzR.visible=(Math.floor(horlogeTime*2)%2===0);
  if(Math.random()<dt*30)feu(3+rand(-0.3,0.3),hauteur(3,-2)+0.8,-2+rand(-0.3,0.3));
  if(etat==='jeu'){
   if(tirHold&&!joueur.enVoiture&&joueur.vivant)tirer();
