@@ -113,21 +113,21 @@ function fbm(x,y){return vnoise(x,y)*0.55+vnoise(x*2.1,y*2.1)*0.28+vnoise(x*4.3,
 function distSeg(px,pz,ax,az,bx,bz){var dx=bx-ax,dz=bz-az;var t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1),0,1);return Math.sqrt(dist2(px,pz,ax+dx*t,az+dz*t))}
 
 /* ============ TERRAIN ============ */
-var DEMI=900;
+var DEMI=1400;
 function hauteurBrute(x,z){
  var h=fbm(x*0.008,z*0.008)*36-10;
  h+=Math.sin(x*0.02)*Math.cos(z*0.017)*3;
  var d=Math.sqrt(x*x+z*z);
- if(d>640){var t=(d-640)/200;h+=t*t*110}
+ if(d>1150){var t=(d-1150)/220;h+=t*t*110}
  return h;
 }
-var ZONES_PLATES=[{x:0,z:0,r:30},{x:420,z:170,r:26},{x:-450,z:-200,r:26},{x:230,z:-480,r:26},{x:-210,z:450,r:26},{x:-420,z:300,r:34},{x:520,z:-260,r:24},{x:-560,z:-40,r:24},{x:0,z:-40,r:24},{x:0,z:-90,r:24},{x:0,z:-140,r:24}];
+var ZONES_PLATES=[{x:0,z:0,r:30},{x:700,z:290,r:26},{x:-760,z:-330,r:26},{x:380,z:-790,r:26},{x:-320,z:650,r:26},{x:-780,z:520,r:34},{x:520,z:-260,r:24},{x:-560,z:-40,r:24},{x:0,z:-40,r:24},{x:0,z:-90,r:24},{x:0,z:-140,r:24}];
 function hauteur(x,z){
  var h=hauteurBrute(x,z);
  for(var i=0;i<ZONES_PLATES.length;i++){var zp=ZONES_PLATES[i];var d=Math.sqrt(dist2(x,z,zp.x,zp.z));
   if(d<zp.r+18){var t=clamp(1-(d-zp.r)/18,0,1);var hb=hauteurBrute(zp.x,zp.z);h=lerp(h,hb,t*t)}}
  var dC=Math.sqrt(x*x+z*z);
- var dC2=distSeg(x,z,0,24,0,-190);
+ var dC2=distSeg(x,z,0,24,0,-460);
  var dR=Math.min(dC,dC2);
  if(dR<46){var tc2=clamp(1-Math.max(0,dR-36)/10,0,1);h=lerp(h,2.4,tc2)}
  return h;
@@ -192,8 +192,8 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.18;
 var scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x9db4c8,0.00115);
-var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,3200);
+scene.fog=new THREE.FogExp2(0x9db4c8,0.00085);
+var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,5000);
 camera.position.set(0,8,14);
 
 /* Post-traitement bloom (lumière du soleil, feux, phares, yeux) */
@@ -325,7 +325,7 @@ var texSol=(function(){
   g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(Math.random()*256,Math.random()*256,2,2)}
  var t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(90,90);return t;
 })();
-var SEG=240;
+var SEG=280;
 var geoT=new THREE.PlaneGeometry(DEMI*2,DEMI*2,SEG,SEG);
 geoT.rotateX(-Math.PI/2);
 var posT=geoT.attributes.position;
@@ -341,7 +341,7 @@ for(var i=0;i<posT.count;i++){
  var bio=vnoise(x*0.0038+31.7,z*0.0038+11.3);
  if(bio>0.6)tmpC.lerp(cSavane,clamp((bio-0.6)/0.28,0,0.6));
  else if(bio<0.4)tmpC.lerp(cLande,clamp((0.4-bio)/0.28,0,0.5));
- var dR=Math.min(distSeg(x,z,0,0,420,170),distSeg(x,z,0,0,-450,-200),distSeg(x,z,0,0,230,-480),distSeg(x,z,0,0,-210,450));
+ var dR=Math.min(distSeg(x,z,0,0,700,290),distSeg(x,z,0,0,-760,-330),distSeg(x,z,0,0,380,-790),distSeg(x,z,0,0,-320,650));
  if(dR<5.5)tmpC.lerp(cPiste,clamp((5.5-dR)/3.5,0,1)*0.85);
  var dP2=distSeg(x,z,0,-24,0,-190);
  if(dP2<8.5)tmpC.lerp(tmpC2.setHex(0x3a3d41),clamp((8.5-dP2)/3.5,0,1)*0.95);
@@ -363,7 +363,7 @@ scene.add(terrain);
  var mM2=new THREE.MeshLambertMaterial({color:0xdfe5ea});
  for(var gi=0;gi<26;gi++){
   var a=gi/26*Math.PI*2+rand(-0.09,0.09);
-  var r0=rand(1080,1280);
+  var r0=rand(1500,1780);
   var mx=Math.cos(a)*r0,mz=Math.sin(a)*r0;
   var h=rand(110,260),w=rand(110,220);
   var mont=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),mM1);
@@ -387,7 +387,7 @@ scene.add(terrain);
  var mM4=new THREE.MeshLambertMaterial({color:0xe8edf2});
  for(var gi2=0;gi2<30;gi2++){
   var a2=gi2/30*Math.PI*2+rand(-0.1,0.1);
-  var r02=rand(1700,2600);
+  var r02=rand(2200,2900);
   var mx2=Math.cos(a2)*r02,mz2=Math.sin(a2)*r02;
   var h2=rand(220,420),w2=rand(200,380);
   var mont2=new THREE.Mesh(new THREE.ConeGeometry(w2,h2,7),mM3);
@@ -484,7 +484,7 @@ var mFeuill2=new THREE.MeshStandardMaterial({color:0x3f6428,roughness:0.9,map:te
 var mRoche=new THREE.MeshStandardMaterial({color:0x77706a,roughness:0.95,map:texRoche});
 function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES_PLATES[i].x,ZONES_PLATES[i].z)<(ZONES_PLATES[i].r+8)*(ZONES_PLATES[i].r+8))return false}return true}
 (function(){
- var N=650,dummy=new THREE.Object3D();
+ var N=800,dummy=new THREE.Object3D();
  var gT=new THREE.CylinderGeometry(0.45,0.7,5,10);gT.translate(0,2.5,0);
  var gF=new THREE.ConeGeometry(3.1,7.5,12);gF.translate(0,7.6,0);
  var gF2=new THREE.ConeGeometry(2.0,4.6,12);gF2.translate(0,11.2,0);
@@ -751,7 +751,7 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
  var jupe=new THREE.Mesh(new THREE.CylinderGeometry(36,37,1.1,44),new THREE.MeshStandardMaterial({color:0x63665f,roughness:0.95}));
  jupe.position.set(0,hb-0.5,0);jupe.receiveShadow=true;scene.add(jupe);
  /* Rempart metallique avec 4 portes (une par route de nid) */
- var PORTES=[Math.atan2(420,170),Math.atan2(-450,-200),Math.atan2(230,-480),Math.atan2(-210,450),Math.PI];
+ var PORTES=[Math.atan2(700,290),Math.atan2(-760,-330),Math.atan2(380,-790),Math.atan2(-320,650),Math.PI];
  function distAngle(a,b){var d=Math.abs(a-b)%(Math.PI*2);return d>Math.PI?Math.PI*2-d:d}
  var REMP=27;
  for(var wi=0;wi<24;wi++){
@@ -899,7 +899,7 @@ var jet={en:false,g:null,ob:null,x:0,z:0,y:0,angle:0,speed:0,vy:0,cd:0};
 }
  ombreJet=ombrePortee(10);scene.add(ombreJet);
  /* Piste de decollage : 3 dalles alignees vers le sud + marquages + feux de bord */
- for(var tz2=-32;tz2>=-184;tz2-=10){
+ for(var tz2=-32;tz2>=-434;tz2-=10){
   var tire=new THREE.Mesh(new THREE.PlaneGeometry(0.55,3.6),new THREE.MeshBasicMaterial({color:0xd8d8c8}));
   tire.rotation.x=-Math.PI/2;
   tire.position.set(0,2.56,tz2);scene.add(tire);
@@ -1023,7 +1023,7 @@ function majTorax(dt){
  toraxCd-=dt;
  if(toraxCd<=0){toraxCd=9;
   if(torax.length<12){
-   var aa=Math.random()*6.28,r2=rand(150,500);
+   var aa=Math.random()*6.28,r2=rand(200,900);
    creerTorax(Math.sin(aa)*r2,rand(45,130),Math.cos(aa)*r2);
   }
  }
@@ -1060,7 +1060,7 @@ function majTorax(dt){
   }
  }
 }
-(function(){for(var i=0;i<8;i++)creerTorax(rand(-500,500),rand(50,130),rand(-500,500))})();
+(function(){for(var i=0;i<8;i++)creerTorax(rand(-1000,1000),rand(50,130),rand(-1000,1000))})();
 
 /* ============ PILOTAGE DE L'AVION DE CHASSE ============ */
 function majJet(dt){
@@ -1160,7 +1160,7 @@ function tirJet(){
 }
 
 /* Tour Noire */
-var TOUR={x:-420,z:300};
+var TOUR={x:-780,z:520};
 (function(){
  var h=hauteur(TOUR.x,TOUR.z);
  var mTour=new THREE.MeshStandardMaterial({color:0x1c1a22,roughness:0.7,metalness:0.3});
@@ -1622,7 +1622,7 @@ function blesserMonstre(m,dmg,dir){
 }
 var nests=[];
 function nestsVivants(){var v=[];for(var i=0;i<nests.length;i++)if(!nests[i].mort)v.push(nests[i]);return v}
-var NESTS_POS=[[420,170],[-450,-200],[230,-480],[-210,450]];
+var NESTS_POS=[[700,290],[-760,-330],[380,-790],[-320,650]];
 (function(){
  for(var i=0;i<NESTS_POS.length;i++){
   var x=NESTS_POS[i][0],z=NESTS_POS[i][1],h=hauteur(x,z);
@@ -1777,8 +1777,8 @@ function degatsJoueur(d){
 /* ============ MINIMAP ============ */
 var carte=document.getElementById('carte'),ctx=carte.getContext('2d');
 function dessinerCarte(){
- var S=carte.width,ech=S/1900;
- function mx(x){return (x+650)*ech}
+ var S=carte.width,ech=S/2900;
+ function mx(x){return (x+1450)*ech}
  function mz(z){return (z+650)*ech}
  ctx.clearRect(0,0,S,S);
  ctx.fillStyle='rgba(10,20,12,0.85)';ctx.fillRect(0,0,S,S);
@@ -1824,10 +1824,6 @@ window.addEventListener('keydown',function(e){
  if(!joue)return;
  if(e.code==='KeyM'){sonOn=!sonOn;toast(sonOn?'Son activé':'Son coupé');if(!sonOn&&engGain)engGain.gain.value=0}
  if(e.code==='KeyR')recharger();
- if(e.code==='Space'&&!e.repeat&&joueur.enVoiture&&!car.morte&&!car.air){
-  car.air=true;car.vy=8+Math.abs(car.speed)*0.07;
-  bruit(0.09,0.15,500);
- }
  if(e.code==='KeyE')actionE();
  if(e.code==='Digit1')changerArme(0);
  if(e.code==='Digit2')changerArme(1);
@@ -2532,7 +2528,7 @@ document.getElementById('jouer').addEventListener('click',function(){
  majObjectif();
  setTimeout(function(){toast('Cliquez sur l\'écran pour activer la visée, puis E près du 4x4 pour partir !')},600);
  setTimeout(function(){toast('Avions de chasse : grande porte SUD de la base, piste avec balises oranges — E pour monter !')},3200);
- setTimeout(function(){toast('Astuce rallye : tape Espace (coup rapide) pour sauter avec la voiture — plus tu vas vite, plus tu voles !')},6400);
+ setTimeout(function(){toast('Astuce rallye : a haute vitesse, les cretes et les bosses te font voler !')},6400);
 });
 boucle();
 }
