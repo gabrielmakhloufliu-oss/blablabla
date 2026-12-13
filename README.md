@@ -1,6 +1,6 @@
 # La Dernière Route 3D
 
-Jeu d'aventure 3D en monde ouvert (WebGL/Three.js), contenu dans un seul fichier HTML : `derniere-route-3d.html`.
+Jeu d'aventure 3D en monde ouvert (WebGL/Three.js), contenu dans un seul fichier HTML : `jeu-3d.html`.
 
 ## Le jeu
 
@@ -23,6 +23,6 @@ Les Terres Mutées sont envahies de créatures. Votre 4x4 est votre meilleure ar
 
 ## Jouer
 
-Ouvrir `derniere-route-3d.html` dans un navigateur (connexion internet requise pour la bibliothèque Three.js).
+Ouvrir `jeu-3d.html` dans un navigateur (connexion internet requise pour la bibliothèque Three.js).
 
 Commandes : **ZQSD / WASD** conduire ou marcher · **Souris** viser · **Clic** tirer · **E** monter/descendre du 4x4 · **R** recharger · **Maj** courir · **Espace** frein à main · **M** son
