@@ -30,6 +30,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 #croix::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
 #pointRouge{z-index:16;top:50%;left:50%;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ff2015 30%,rgba(255,32,21,.45) 70%,transparent 100%);box-shadow:0 0 10px 3px rgba(255,40,20,.65);opacity:0;transition:opacity .15s}
 #degats{inset:0;box-shadow:inset 0 0 140px 40px rgba(200,20,20,0);transition:box-shadow .25s}
+#vig{inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(0,0,10,0.34) 100%);mix-blend-mode:multiply}
 #lunette{inset:0;z-index:14;opacity:0;transition:opacity .15s;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 23%,rgba(0,0,0,.97) 26%)}
 #retH{position:absolute;top:50%;left:0;width:100%;height:2px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(8,8,8,.95) 0%,rgba(8,8,8,.95) 43%,rgba(8,8,8,0) 43%,rgba(8,8,8,0) 57%,rgba(8,8,8,.95) 57%,rgba(8,8,8,.95) 100%)}
 #retV{position:absolute;left:50%;top:0;height:100%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,rgba(8,8,8,.95) 0%,rgba(8,8,8,.95) 43%,rgba(8,8,8,0) 43%,rgba(8,8,8,0) 57%,rgba(8,8,8,.95) 57%,rgba(8,8,8,.95) 100%)}
@@ -55,6 +56,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="diag">Chargement du jeu…</div>
+<div class="hud" id="vig"></div>
 <div class="hud" id="degats"></div>
 <div class="hud" id="eclat"></div>
 <div class="hud" id="lunette"><div id="retH"></div><div id="retV"></div><div id="retC"></div><div id="milH"></div><div id="milV"></div></div>
@@ -290,17 +292,17 @@ var nuages=[];
  gr.addColorStop(0,'rgba(255,255,255,0.9)');gr.addColorStop(0.45,'rgba(255,255,255,0.5)');gr.addColorStop(1,'rgba(255,255,255,0)');
  g.fillStyle=gr;g.fillRect(0,0,128,128);
  window.mNuages=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:0.8,depthWrite:false});
- for(var i=0;i<13;i++){
+ for(var i=0;i<19;i++){
   var grp=new THREE.Group();
-  var nb=7+Math.floor(Math.random()*4);
+  var nb=9+Math.floor(Math.random()*5);
   for(var j=0;j<nb;j++){
    var sp=new THREE.Sprite(mNuages);
-   var sc=rand(26,52);
+   var sc=rand(30,64);
    sp.scale.set(sc,sc*rand(0.4,0.55),1);
-   sp.position.set(rand(-46,46),rand(-4,8),rand(-20,20));
+   sp.position.set(rand(-56,56),rand(-5,10),rand(-26,26));
    grp.add(sp);
   }
-  grp.position.set(rand(-DEMI,DEMI),rand(120,175),rand(-DEMI,DEMI));
+  grp.position.set(rand(-DEMI,DEMI),rand(115,185),rand(-DEMI,DEMI));
   grp.userData.v=rand(1.2,3);
   scene.add(grp);nuages.push(grp);
  }
@@ -953,11 +955,6 @@ function poserVoiture(){
 poserVoiture();
 
 var ombreVoiture=ombrePortee(6.5);scene.add(ombreVoiture);
-function poserVoiture(){
- carG.position.set(car.x,hauteur(car.x,car.z),car.z);
- carG.rotation.order='YXZ';
-}
-poserVoiture();
 
 /* ============ JOUEUR ============ */
 var joueur={x:0,z:2,yaw:2.6,pitch:0,hp:100,enVoiture:false,vivant:true,vitesse:0,y:0,vy:0};
@@ -1432,9 +1429,10 @@ function majCiel(dt){
  car.mFeuAr.color.setHex(nuit>0.55?0xff2a20:0x551111);
  car.cones[0].visible=car.cones[1].visible=(nuit>0.55&&!car.morte);
  var la=lucioles.geometry.attributes.position.array;
+ var hyL=hauteur(px,pz);
  for(var i2=0;i2<offL.length;i2++){var o=offL[i2];
   la[i2*3]=px+o.x+Math.sin(horlogeTime*o.s+o.p)*3;
-  la[i2*3+1]=o.y+Math.sin(horlogeTime*o.s*1.3+o.p)*1.5;
+  la[i2*3+1]=hyL+o.y+Math.sin(horlogeTime*o.s*1.3+o.p)*1.5;
   la[i2*3+2]=pz+o.z+Math.cos(horlogeTime*o.s*0.8+o.p)*3;
  }
  lucioles.geometry.attributes.position.needsUpdate=true;
@@ -1808,6 +1806,12 @@ function appliquerNiveau(niv){
 }
 
 var horloge=new THREE.Clock(),horlogeTime=0;
+var fpsT=0,fpsN=0,prCap=Math.min(window.devicePixelRatio||1,1.5);
+function reglerPR(np){
+ renderer.setPixelRatio(np);
+ renderer.setSize(window.innerWidth,window.innerHeight);
+ if(composer){composer.setPixelRatio(np);composer.setSize(window.innerWidth,window.innerHeight);}
+}
 camera.rotation.order='YXZ';
 majArme();
 function boucle(){
@@ -1815,7 +1819,14 @@ function boucle(){
  requestAnimationFrame(boucle);
  var dt=Math.min(horloge.getDelta(),0.05);
  horlogeTime+=dt;
- pollen.position.set(px2(),0,pz2());
+ fpsT+=dt;fpsN++;
+ if(fpsT>=2.5){
+  var fpsM=fpsN/fpsT;fpsT=0;fpsN=0;
+  var pr=renderer.getPixelRatio();
+  if(fpsM<26&&pr>0.8)reglerPR(Math.max(0.8,pr-0.25));
+  else if(fpsM>52&&pr<prCap)reglerPR(Math.min(prCap,pr+0.25));
+ }
+ pollen.position.set(px2(),hauteur(px2(),pz2())-0.4,pz2());
  pollen.rotation.y+=dt*0.03;
  for(var i=0;i<nuages.length;i++){var ng=nuages[i];ng.position.x+=ng.userData.v*dt;ng.position.y+=Math.sin(horlogeTime*0.3+i*1.7)*dt*1.2;if(ng.position.x>DEMI+100)ng.position.x=-DEMI-100}
  tCube-=dt;
@@ -1921,6 +1932,7 @@ majObjectif();majMun();majBarres();majArme();
 diag.innerHTML='La Dernière Route 3D — prête !';
 document.getElementById('jouer').addEventListener('click',function(){
  initAudio();
+ if(AC&&AC.state==='suspended')AC.resume();
  sensiMul=parseFloat(document.getElementById('sensi').value)/100;
  etat='jeu';joue=true;
  document.getElementById('debut').style.display='none';
