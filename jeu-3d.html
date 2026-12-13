@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 <div class="ecran" id="debut">
  <h1>LA DERNIÈRE ROUTE 3D</h1>
  <p>Les Terres Mutées sont envahies de créatures sorties de leurs nids. Votre 4x4 est votre meilleure arme : <span class="touche">écrasez-les à pleine vitesse</span>, ou descendez et <span class="touche">tirez à la carabine</span>. Détruisez les <b>4 nids</b>, puis affrontez <b>Gorgath</b> à la Tour Noire.<br><br>
- <span class="touche">ZQSD / WASD</span> conduire · <span class="touche">E</span> monter / descendre · <span class="touche">Souris</span> viser · <span class="touche">Clic</span> tirer · <span class="touche">R</span> recharger · <span class="touche">1-4</span> changer d'arme · <span class="touche">Clic droit</span> viser · <span class="touche">Maj</span> courir · <span class="touche">M</span> son</p>
+ <span class="touche">ZQSD / WASD</span> conduire · <span class="touche">E</span> monter / descendre · <span class="touche">Souris</span> viser · <span class="touche">Clic</span> tirer · <span class="touche">R</span> recharger · <span class="touche">1-4</span> changer d'arme · <span class="touche">Clic droit</span> viser · <span class="touche">Maj</span> sprinter · <span class="touche">Espace</span> sauter (à pied) · <span class="touche">M</span> son</p>
  <button id="jouer">JOUER</button>
 </div>
 <div class="ecran" id="fin">
@@ -527,7 +527,7 @@ function poserVoiture(){
 poserVoiture();
 
 /* ============ JOUEUR ============ */
-var joueur={x:0,z:2,yaw:2.6,pitch:0,hp:100,enVoiture:false,vivant:true,vitesse:0,y:0};
+var joueur={x:0,z:2,yaw:2.6,pitch:0,hp:100,enVoiture:false,vivant:true,vitesse:0,y:0,vy:0};
 var modelesArmes=[],flashArme=new THREE.PointLight(0xffc866,0,18,2);
 (function(){
  var mMetal=new THREE.MeshStandardMaterial({color:0x2c2f34,metalness:0.85,roughness:0.35});
@@ -1061,7 +1061,7 @@ function majJoueur(dt){
  if(!joueur.vivant)return;
  if(joueur.enVoiture){joueur.x=car.x;joueur.z=car.z;joueur.y=hauteur(car.x,car.z);return}
  var courir=(touches.ShiftLeft||touches.ShiftRight)?1:0;
- var sp=courir?10.5:6.4;
+ var sp=courir?12.5:6.4;
  var ix=((touches.KeyD||touches.ArrowRight)?1:0)-((touches.KeyA||touches.ArrowLeft)?1:0);
  var iz=((touches.KeyW||touches.ArrowUp)?1:0)-((touches.KeyS||touches.ArrowDown)?1:0);
  if(ix!==0||iz!==0){
@@ -1077,7 +1077,13 @@ function majJoueur(dt){
   bobT+=dt*(courir?11:7.5);
   joueur.vitesse=sp;
  }else joueur.vitesse=0;
- joueur.y=hauteur(joueur.x,joueur.z);
+ var sol=hauteur(joueur.x,joueur.z);
+ var auSol=(joueur.y<=sol+0.02);
+ if(auSol&&touches.Space){joueur.vy=8.4;bip(190,0.12,'sine',0.07,320)}
+ if(joueur.vy>0||!auSol){
+  joueur.vy-=22*dt;joueur.y+=joueur.vy*dt;
+  if(joueur.y<=sol){joueur.y=sol;joueur.vy=0;bruit(0.06,0.12,500)}
+ }else joueur.y=sol;
  if(dist2(joueur.x,joueur.z,CAMP.x,CAMP.z)<140&&joueur.hp<100){joueur.hp=Math.min(100,joueur.hp+4.5*dt);majBarres()}
 }
 
@@ -1202,13 +1208,14 @@ function majCamera(dt){
   camera.fov=lerp(camera.fov,66+Math.abs(car.speed)*0.28,clamp(dt*3,0,1));
   camera.updateProjectionMatrix();
  }else{
-  var ey=hauteur(joueur.x,joueur.z)+1.66+(joueur.vitesse?Math.sin(bobT)*0.05:0);
+  var ey=joueur.y+1.66+(joueur.vitesse?Math.sin(bobT)*0.05:0);
   camera.position.set(joueur.x,ey,joueur.z);
   camera.rotation.y=joueur.yaw;
   camera.rotation.x=joueur.pitch+recul*6;
   camera.rotation.z=0;
   var cz=66;
   if(visee)cz=66/(A().zoom||1.5);
+  else if(joueur.vitesse>11)cz=73;
   camera.fov=lerp(camera.fov,cz,clamp(dt*10,0,1));
   camera.updateProjectionMatrix();
  }
