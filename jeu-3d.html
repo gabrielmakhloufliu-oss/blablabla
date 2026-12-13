@@ -332,7 +332,7 @@ haloSoleil.scale.set(320,320,1);scene.add(haloSoleil);
 (function(){
  var N2=3600,gH=new THREE.ConeGeometry(0.16,0.6,5);gH.translate(0,0.3,0);
  var dummy=new THREE.Object3D();
- var iH=new THREE.InstancedMesh(gH,new THREE.MeshLambertMaterial({color:0x64803a}),N2);
+ var iH=new THREE.InstancedMesh(gH,new THREE.MeshLambertMaterial({color:0x64803a}),N2);iH.name='herbe';
  var k=0,ess=0;
  while(k<N2&&ess<N2*10){ess++;
   var x=rand(-DEMI+30,DEMI-30),z=rand(-DEMI+30,DEMI-30);
@@ -349,7 +349,7 @@ haloSoleil.scale.set(320,320,1);scene.add(haloSoleil);
  var N=450,dummy=new THREE.Object3D();
  var cols=[0xd84848,0xe8d24a,0xe8e8e0,0xc86ad8];
  var geoF=new THREE.SphereGeometry(0.14,6,5);geoF.translate(0,0.5,0);
- var im=new THREE.InstancedMesh(geoF,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7}),N);
+ var im=new THREE.InstancedMesh(geoF,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7}),N);im.name='fleurs';
  var k=0,ess=0;
  while(k<N&&ess<N*10){ess++;
   var x=rand(-DEMI+30,DEMI-30),z=rand(-DEMI+30,DEMI-30);
@@ -360,6 +360,7 @@ haloSoleil.scale.set(320,320,1);scene.add(haloSoleil);
  }
  dummy.scale.setScalar(0.0001);dummy.position.set(0,-999,0);dummy.updateMatrix();
  for(var u=k;u<N;u++)im.setMatrixAt(u,dummy.matrix);
+ if(im.instanceColor)im.instanceColor.needsUpdate=true;
  im.count=k;im.castShadow=false;im.receiveShadow=true;scene.add(im);
 })();
 /* Ombres de contact */
@@ -400,9 +401,9 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
  var gT=new THREE.CylinderGeometry(0.45,0.7,5,10);gT.translate(0,2.5,0);
  var gF=new THREE.ConeGeometry(3.1,7.5,12);gF.translate(0,7.6,0);
  var gF2=new THREE.ConeGeometry(2.0,4.6,12);gF2.translate(0,11.2,0);
- var iTr=new THREE.InstancedMesh(gT,mTronc,N),iTr2=new THREE.InstancedMesh(gT,mTronc2,N);
- var iFe=new THREE.InstancedMesh(gF,mFeuill1,N),iFe2=new THREE.InstancedMesh(gF,mFeuill2,N);
- var iFe3=new THREE.InstancedMesh(gF2,mFeuill1,N),iFe4=new THREE.InstancedMesh(gF2,mFeuill2,N);
+ var iTr=new THREE.InstancedMesh(gT,mTronc,N),iTr2=new THREE.InstancedMesh(gT,mTronc2,N);iTr.name='troncs';iTr2.name='troncs-2';
+ var iFe=new THREE.InstancedMesh(gF,mFeuill1,N),iFe2=new THREE.InstancedMesh(gF,mFeuill2,N);iFe.name='feuillage-1';iFe2.name='feuillage-2';
+ var iFe3=new THREE.InstancedMesh(gF2,mFeuill1,N),iFe4=new THREE.InstancedMesh(gF2,mFeuill2,N);iFe3.name='feuillage-3';iFe4.name='feuillage-4';
  var k=0,essais=0;
  while(k<N&&essais<N*16){essais++;
   var x=rand(-DEMI+40,DEMI-40),z=rand(-DEMI+40,DEMI-40);
@@ -425,12 +426,14 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
  for(var u=k;u<N;u++){iTr.setMatrixAt(u,dummy.matrix);iTr2.setMatrixAt(u,dummy.matrix);iFe.setMatrixAt(u,dummy.matrix);iFe2.setMatrixAt(u,dummy.matrix);iFe3.setMatrixAt(u,dummy.matrix);iFe4.setMatrixAt(u,dummy.matrix)}
  iTr.count=k;iTr2.count=k;iFe.count=k;iFe2.count=k;iFe3.count=k;iFe4.count=k;
  iTr.castShadow=true;iTr2.castShadow=true;iFe.castShadow=true;iFe2.castShadow=true;iFe3.castShadow=true;iFe4.castShadow=true;
+ if(iFe.instanceColor)iFe.instanceColor.needsUpdate=true;if(iFe2.instanceColor)iFe2.instanceColor.needsUpdate=true;if(iFe3.instanceColor)iFe3.instanceColor.needsUpdate=true;if(iFe4.instanceColor)iFe4.instanceColor.needsUpdate=true;
+ if(iTr.instanceColor)iTr.instanceColor.needsUpdate=true;if(iTr2.instanceColor)iTr2.instanceColor.needsUpdate=true;
  scene.add(iTr);scene.add(iTr2);scene.add(iFe);scene.add(iFe2);scene.add(iFe3);scene.add(iFe4);
 })();
 /* Rochers */
 (function(){
  var N=180,g=new THREE.DodecahedronGeometry(1,0),dummy=new THREE.Object3D();
- var im=new THREE.InstancedMesh(g,mRoche,N);var k=0,essais=0;
+ var im=new THREE.InstancedMesh(g,mRoche,N);im.name='rochers';var k=0,essais=0;
  while(k<N&&essais<N*10){essais++;
   var x=rand(-DEMI+30,DEMI-30),z=rand(-DEMI+30,DEMI-30);
   if(!solLibre(x,z))continue;var h=hauteur(x,z);if(h<-1.5)continue;
@@ -447,7 +450,7 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
 (function(){
  var N=40,dummy=new THREE.Object3D();
  var g=new THREE.CylinderGeometry(0.35,0.45,4,8);g.rotateZ(Math.PI/2);
- var im=new THREE.InstancedMesh(g,mTronc2,N);
+ var im=new THREE.InstancedMesh(g,mTronc2,N);im.name='troncs-couches';
  var k=0,ess=0;
  while(k<N&&ess<N*10){ess++;
   var x=rand(-DEMI+40,DEMI-40),z=rand(-DEMI+40,DEMI-40);
@@ -465,7 +468,7 @@ function solLibre(x,z){for(var i=0;i<ZONES_PLATES.length;i++){if(dist2(x,z,ZONES
 /* Buissons */
 (function(){
  var N=300,g=new THREE.IcosahedronGeometry(0.9,0),dummy=new THREE.Object3D();
- var im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0x3e5c2a,roughness:0.95,map:texFeu}),N);
+ var im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0x3e5c2a,roughness:0.95,map:texFeu}),N);im.name='buissons';
  var k=0,ess=0;
  while(k<N&&ess<N*10){ess++;
   var x=rand(-DEMI+30,DEMI-30),z=rand(-DEMI+30,DEMI-30);
@@ -1605,13 +1608,23 @@ function objetsCasses(){
  return res;
 }
 var nivSecu=0;
+var instList=null,instIdx=0;
+function masquerTousInst(){
+ if(instList===null){instList=[];scene.traverse(function(o){if(o.isInstancedMesh)instList.push(o);});}
+ for(var i=0;i<instList.length;i++)instList[i].visible=false;
+}
+function masquerInstSuivant(){
+ if(instList===null){instList=[];scene.traverse(function(o){if(o.isInstancedMesh)instList.push(o);});}
+ if(instIdx<instList.length){var o=instList[instIdx];o.visible=false;instIdx++;return o.name||('instancie-'+instIdx);}
+ return null;
+}
 function appliquerNiveau(niv){
  if(niv>=1){
   fumeePts.visible=false;lucioles.visible=false;haloSoleil.visible=false;
   for(var i=0;i<oiseaux.length;i++)oiseaux[i].l.visible=false;
   for(var t2=0;t2<tracers.length;t2++)tracers[t2].line.visible=false;
  }
- if(niv>=2){scene.traverse(function(o){if(o.isInstancedMesh)o.visible=false;});}
+ if(niv>=2){masquerTousInst();}
  if(niv>=3){
   renderer.shadowMap.enabled=false;
   scene.traverse(function(o){if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true;});
@@ -1702,12 +1715,14 @@ function boucle(){
   if(composer)composer.render();else renderer.render(scene,camera);
  }catch(errR){
   composer=null;
-  var ok=false;
-  while(nivSecu<4&&!ok){
-   nivSecu++;appliquerNiveau(nivSecu);
+  var ok=false,nomObj='',tent=0;
+  while(!ok&&tent<80){
+   tent++;
+   var nm=masquerInstSuivant();
+   if(nm)nomObj=nm;else{nivSecu++;appliquerNiveau(nivSecu);}
    try{renderer.render(scene,camera);ok=true}catch(e2){}
   }
-  if(ok){fail('Mode compatibilité niveau '+nivSecu+' activé — le jeu continue. Recopiez ce message à l\'assistant.');}
+  if(ok){fail((nomObj?('Objet fautif désactivé : '+nomObj):('Mode compatibilité niveau '+nivSecu))+' — le jeu continue. Recopiez ce message à l\'assistant.');}
   else{fail('Erreur rendu grave : '+(errR.message||errR)+' — dites ce texte à l\'assistant');}
  }
  }catch(errB){
