@@ -697,14 +697,28 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT
  var b2=b1.clone();b2.position.x=0.7;carG.add(b2);
  var aile=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.05,0.5),mCarF);
  aile.position.set(0,1.13,-2.12);aile.rotation.x=-0.12;aile.castShadow=true;carG.add(aile);
- var roueG=new THREE.CylinderGeometry(0.46,0.46,0.34,20);
- var mRoue=new THREE.MeshStandardMaterial({color:0x121316,roughness:0.9});
+ var roueG=new THREE.CylinderGeometry(0.46,0.46,0.32,24);
+ var mRoue=new THREE.MeshStandardMaterial({color:0x141518,roughness:0.92});
  var mJante=new THREE.MeshStandardMaterial({color:0xc8ccd4,metalness:0.9,roughness:0.2});
+ var mJanteR=new THREE.MeshStandardMaterial({color:0x33363c,metalness:0.92,roughness:0.22,side:THREE.DoubleSide});
+ var gJante=new THREE.CylinderGeometry(0.31,0.31,0.3,24,1,true);
+ var gSpoke=new THREE.BoxGeometry(0.27,0.28,0.06);
+ var gEcrou=new THREE.CylinderGeometry(0.075,0.075,0.32,10);
+ var mEcrou=new THREE.MeshStandardMaterial({color:0xd9a441,metalness:1,roughness:0.25});
+ var gDisque=new THREE.CylinderGeometry(0.23,0.23,0.05,20);
+ var mDisque=new THREE.MeshStandardMaterial({color:0x4a4d52,metalness:0.8,roughness:0.45});
  for(var i=0;i<4;i++){
   var roue=new THREE.Mesh(roueG,mRoue);
   roue.rotation.z=Math.PI/2;
-  var jante=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.36,14),mJante);
-  jante.rotation.z=Math.PI/2;roue.add(jante);
+  var jante=new THREE.Mesh(gJante,mJanteR);roue.add(jante);
+  for(var sp=0;sp<5;sp++){
+   var a=sp*Math.PI*2/5;
+   var spk=new THREE.Mesh(gSpoke,mJanteR);
+   spk.position.set(Math.cos(a)*0.155,0,-Math.sin(a)*0.155);
+   spk.rotation.y=a;roue.add(spk);
+  }
+  var disque=new THREE.Mesh(gDisque,mDisque);disque.position.y=0.04;roue.add(disque);
+  var ecrou=new THREE.Mesh(gEcrou,mEcrou);roue.add(ecrou);
   roue.position.set((i%2===0)?-0.98:0.98,0.46,(i<2)?1.5:-1.5);
   roue.castShadow=true;carG.add(roue);car.roues.push(roue);
  }
@@ -730,8 +744,8 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT
  dh1.position.set(-1.04,0.86,0.15);carG.add(dh1);
  var dh2=dh1.clone();dh2.position.x=1.04;carG.add(dh2);
  for(var ci=0;ci<4;ci++){
-  var cal=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.2,0.12),new THREE.MeshStandardMaterial({color:0xd9a441,roughness:0.4}));
-  cal.position.set((ci%2===0)?-0.82:0.82,0.46,(ci<2)?1.5:-1.5);
+  var cal=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.22,0.16),new THREE.MeshStandardMaterial({color:0xd9a441,metalness:0.6,roughness:0.4}));
+  cal.position.set((ci%2===0)?-0.9:0.9,0.6,(ci<2)?1.34:1.66);
   carG.add(cal);
  }
  var lip=new THREE.Mesh(new THREE.BoxGeometry(2.1,0.06,0.3),mCarF);
