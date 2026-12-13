@@ -1604,6 +1604,23 @@ function objetsCasses(){
  });
  return res;
 }
+var nivSecu=0;
+function appliquerNiveau(niv){
+ if(niv>=1){
+  fumeePts.visible=false;lucioles.visible=false;haloSoleil.visible=false;
+  for(var i=0;i<oiseaux.length;i++)oiseaux[i].l.visible=false;
+  for(var t2=0;t2<tracers.length;t2++)tracers[t2].line.visible=false;
+ }
+ if(niv>=2){scene.traverse(function(o){if(o.isInstancedMesh)o.visible=false;});}
+ if(niv>=3){
+  renderer.shadowMap.enabled=false;
+  scene.traverse(function(o){if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true;});
+ }
+ if(niv>=4){
+  scene.traverse(function(o){if(o.material&&('envMap' in o.material))o.material.envMap=null;});
+  eauMat.envMap=null;
+ }
+}
 
 var horloge=new THREE.Clock(),horlogeTime=0;
 camera.rotation.order='YXZ';
@@ -1685,13 +1702,13 @@ function boucle(){
   if(composer)composer.render();else renderer.render(scene,camera);
  }catch(errR){
   composer=null;
-  try{renderer.render(scene,camera)}catch(errR2){
-   var cs=objetsCasses();
-   for(var cv=0;cv<cs.length;cv++){if(cs[cv].parent)cs[cv].parent.remove(cs[cv])}
-   var noms=[];
-   for(var cv2=0;cv2<cs.length;cv2++)noms.push(cs[cv2].type||'objet');
-   fail('Rendu corrigé automatiquement : '+(noms.length?noms.join(', '):'?')+' retiré. Erreur : '+(errR2.message||errR2)+' — dites ce texte à l\'assistant');
+  var ok=false;
+  while(nivSecu<4&&!ok){
+   nivSecu++;appliquerNiveau(nivSecu);
+   try{renderer.render(scene,camera);ok=true}catch(e2){}
   }
+  if(ok){fail('Mode compatibilité niveau '+nivSecu+' activé — le jeu continue. Recopiez ce message à l\'assistant.');}
+  else{fail('Erreur rendu grave : '+(errR.message||errR)+' — dites ce texte à l\'assistant');}
  }
  }catch(errB){
  fail('Erreur boucle : '+(errB.message||errB)+' — dites ce texte à l\'assistant');
