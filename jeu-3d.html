@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 <div class="hud" id="lunette"><div id="retH"></div><div id="retV"></div><div id="retC"></div><div id="milH"></div><div id="milV"></div></div>
 <div class="hud" id="barres">
  <div class="barre"><div class="lab"><span>Santé</span><span id="pvTxt">100</span></div><div class="fond"><div class="niv" id="pvNiv" style="width:100%"></div></div></div>
- <div class="barre"><div class="lab"><span>XPENG</span><span id="voitTxt">100</span></div><div class="fond"><div class="niv" id="voitNiv" style="width:100%"></div></div></div>
+ <div class="barre"><div class="lab"><span>PORSCHE 911</span><span id="voitTxt">100</span></div><div class="fond"><div class="niv" id="voitNiv" style="width:100%"></div></div></div>
 </div>
 <div class="hud" id="mun"><span id="munTxt">30 / 90</span><small id="munNom">Carabine · touches 1-4</small></div>
 <div class="hud" id="selArmes"></div>
@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 <div class="hud" id="toasts"></div>
 <div class="ecran" id="debut">
  <h1>LA DERNIÈRE ROUTE 3D</h1>
- <p>Les Terres Mutées sont envahies de créatures sorties de leurs nids. Votre XPENG est votre meilleure arme : <span class="touche">écrasez-les à pleine vitesse</span>, ou descendez et <span class="touche">tirez à la carabine</span>. Détruisez les <b>4 nids</b>, puis affrontez <b>Gorgath</b> à la Tour Noire.<br><br>
+ <p>Les Terres Mutées sont envahies de créatures sorties de leurs nids. Votre Porsche 911 est votre meilleure arme : <span class="touche">écrasez-les à pleine vitesse</span>, ou descendez et <span class="touche">tirez à la carabine</span>. Détruisez les <b>4 nids</b>, puis affrontez <b>Gorgath</b> à la Tour Noire.<br><br>
  <span class="touche">ZQSD / WASD</span> conduire · <span class="touche">E</span> monter / descendre · <span class="touche">Souris</span> viser · <span class="touche">Clic</span> tirer · <span class="touche">R</span> recharger · <span class="touche">1-4</span> changer d'arme · <span class="touche">Clic droit</span> viser · <span class="touche">Maj</span> sprinter · <span class="touche">Espace</span> sauter (à pied) · <span class="touche">M</span> son</p>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><span style="font-size:14px">Sensibilité souris :</span><input id="sensi" type="range" min="20" max="200" value="100"><span id="sensiVal" style="font-size:14px;min-width:44px;text-align:left">1.0x</span></div>
  <button id="jouer">JOUER</button>
@@ -568,139 +568,85 @@ var envCube=(function(){
 })();
 eauMat.envMap=cubeRT.texture;eauMat.envMapIntensity=0.9;
 
-/* ============ VOITURE ============ */
+/* ============ VOITURE : PORSCHE 911 ============ */
 var carG=new THREE.Group();
 var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[]};
 (function(){
- var mCar=new THREE.MeshStandardMaterial({color:0xe8eaee,metalness:0.85,roughness:0.16});
- var mCarF=new THREE.MeshStandardMaterial({color:0x2e343c,metalness:0.8,roughness:0.25});
- var corps=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.85,4.6),mCar);
- corps.position.y=0.95;corps.castShadow=true;carG.add(corps);
- var cabine=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.75,2.2),mCarF);
- cabine.position.set(0,1.72,0.25);cabine.castShadow=true;carG.add(cabine);
- var vitres=new THREE.Mesh(new THREE.BoxGeometry(1.85,0.55,2.1),new THREE.MeshStandardMaterial({color:0x18242e,metalness:0.9,roughness:0.08,transparent:true,opacity:0.85}));
- vitres.position.set(0,1.78,0.25);carG.add(vitres);
- var pareChoc=new THREE.Mesh(new THREE.BoxGeometry(2.5,0.4,0.35),new THREE.MeshStandardMaterial({color:0x3a3f45,metalness:0.8,roughness:0.4}));
- pareChoc.position.set(0,0.62,2.35);carG.add(pareChoc);
- var roueG=new THREE.CylinderGeometry(0.52,0.52,0.42,12);
- var mRoue=new THREE.MeshStandardMaterial({color:0x15161a,roughness:0.95});
- var mJante=new THREE.MeshStandardMaterial({color:0x9aa0aa,metalness:0.85,roughness:0.3});
+ var mCar=new THREE.MeshStandardMaterial({color:0xd5001c,metalness:0.85,roughness:0.15});
+ var mCarF=new THREE.MeshStandardMaterial({color:0x14161a,metalness:0.8,roughness:0.3});
+ var mVitre=new THREE.MeshStandardMaterial({color:0x101820,metalness:0.95,roughness:0.05,transparent:true,opacity:0.9});
+ var corps=new THREE.Mesh(new THREE.BoxGeometry(2.05,0.55,4.5),mCar);
+ corps.position.y=0.62;corps.castShadow=true;carG.add(corps);
+ var capot=new THREE.Mesh(new THREE.BoxGeometry(1.95,0.16,1.5),mCar);
+ capot.position.set(0,0.9,1.45);capot.rotation.x=0.05;capot.castShadow=true;carG.add(capot);
+ var coffre=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.14,1.1),mCar);
+ coffre.position.set(0,0.86,-1.75);coffre.rotation.x=-0.06;carG.add(coffre);
+ var cabine=new THREE.Mesh(new THREE.SphereGeometry(1,14,12),mCarF);
+ cabine.scale.set(0.86,0.52,1.6);cabine.position.set(0,1.0,-0.4);cabine.castShadow=true;carG.add(cabine);
+ var vitres=new THREE.Mesh(new THREE.SphereGeometry(1,14,12),mVitre);
+ vitres.scale.set(0.84,0.44,1.52);vitres.position.set(0,1.05,-0.4);carG.add(vitres);
+ var pareChoc=new THREE.Mesh(new THREE.BoxGeometry(2.15,0.28,0.4),mCarF);
+ pareChoc.position.set(0,0.42,2.2);carG.add(pareChoc);
+ var pc2=pareChoc.clone();pc2.position.z=-2.2;carG.add(pc2);
+ var basCaisse=new THREE.Mesh(new THREE.BoxGeometry(2.1,0.14,3.6),mCarF);
+ basCaisse.position.set(0,0.38,0);carG.add(basCaisse);
+ var b1=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.24,0.14),mCarF);
+ b1.position.set(-0.7,0.98,-2.05);carG.add(b1);
+ var b2=b1.clone();b2.position.x=0.7;carG.add(b2);
+ var aile=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.05,0.5),mCarF);
+ aile.position.set(0,1.13,-2.12);aile.rotation.x=-0.12;aile.castShadow=true;carG.add(aile);
+ var roueG=new THREE.CylinderGeometry(0.46,0.46,0.34,14);
+ var mRoue=new THREE.MeshStandardMaterial({color:0x121316,roughness:0.9});
+ var mJante=new THREE.MeshStandardMaterial({color:0xc8ccd4,metalness:0.9,roughness:0.2});
  for(var i=0;i<4;i++){
   var roue=new THREE.Mesh(roueG,mRoue);
   roue.rotation.z=Math.PI/2;
-  var jante=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.44,8),mJante);
+  var jante=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.36,10),mJante);
   jante.rotation.z=Math.PI/2;roue.add(jante);
-  roue.position.set((i%2===0)?-1.15:1.15,0.52,(i<2)?1.55:-1.55);
+  roue.position.set((i%2===0)?-0.98:0.98,0.46,(i<2)?1.5:-1.5);
   roue.castShadow=true;carG.add(roue);car.roues.push(roue);
  }
- var mDetail=new THREE.MeshStandardMaterial({color:0x1c1f24,metalness:0.6,roughness:0.5});
- var galerie=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.08,2.0),mJante);
- galerie.position.set(0,2.14,0.25);carG.add(galerie);
- var barre=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.12,0.18),mDetail);
- barre.position.set(0,2.26,0.8);barre.castShadow=true;carG.add(barre);
- var mLampe=new THREE.MeshBasicMaterial({color:0xfff6d8});
- for(var lb=0;lb<4;lb++){
-  var lampe=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.09,8),mLampe);
-  lampe.rotation.x=Math.PI/2;lampe.position.set(-0.55+lb*0.37,2.28,0.93);carG.add(lampe);
- }
+ var mPhare=new THREE.MeshBasicMaterial({color:0xfff6dc});
+ var phG=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,10),mPhare);
+ phG.position.set(-0.62,0.82,2.2);phG.scale.z=0.7;carG.add(phG);
+ var phD=phG.clone();phD.position.x=0.62;carG.add(phD);
+ var phareG=new THREE.SpotLight(0xfff2c0,0,80,0.46,0.45,1.2);
+ phareG.position.set(-0.62,0.9,2.1);carG.add(phareG);
+ phareG.target.position.set(-0.62,-0.3,16);carG.add(phareG.target);
+ var phareD=new THREE.SpotLight(0xfff2c0,0,80,0.46,0.45,1.2);
+ phareD.position.set(0.62,0.9,2.1);carG.add(phareD);
+ phareD.target.position.set(0.62,-0.3,16);carG.add(phareD.target);
+ car.phares=[phareG,phareD];
  var spotBarre=new THREE.SpotLight(0xfff2c0,0,90,0.5,0.5,1.1);
- spotBarre.position.set(0,2.3,0.95);carG.add(spotBarre);
+ spotBarre.position.set(0,1.0,2.0);carG.add(spotBarre);
  spotBarre.target.position.set(0,0,22);carG.add(spotBarre.target);
  car.spots=[spotBarre];
- var sec=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.3,12),mRoue);
- sec.rotation.x=Math.PI/2;sec.position.set(0,1.15,-2.45);sec.castShadow=true;carG.add(sec);
- var ant=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,1.1,4),mDetail);
- ant.position.set(-1.0,2.2,-0.6);ant.rotation.z=0.12;carG.add(ant);
- var calandre=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.35,0.08),mDetail);
- calandre.position.set(0,0.95,2.33);carG.add(calandre);
- var retro=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.12,0.06),mDetail);
- retro.position.set(-1.25,1.55,0.9);carG.add(retro);
- var retro2=retro.clone();retro2.position.x=1.25;carG.add(retro2);
- var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.25,8),mJante);
- pot.rotation.x=Math.PI/2;pot.position.set(-0.6,0.42,-2.4);carG.add(pot);
- var pot2=pot.clone();pot2.position.x=0.6;carG.add(pot2);
  var mFeuAr=new THREE.MeshBasicMaterial({color:0x551111});
- var fa1=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.12,0.05),mFeuAr);
- fa1.position.set(-0.75,0.95,-2.32);carG.add(fa1);
- var fa2=fa1.clone();fa2.position.x=0.75;carG.add(fa2);
+ var barreR=new THREE.Mesh(new THREE.BoxGeometry(1.95,0.09,0.05),mFeuAr);
+ barreR.position.set(0,0.78,-2.28);carG.add(barreR);
  car.mFeuAr=mFeuAr;
- var bv1=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.15,6),mJante);bv1.position.set(-0.7,1.1,2.58);carG.add(bv1);
- var bv2=bv1.clone();bv2.position.x=0.7;carG.add(bv2);
- var bh1=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.55,6),mJante);bh1.rotation.z=Math.PI/2;bh1.position.set(0,1.62,2.58);carG.add(bh1);
- var bh2=bh1.clone();bh2.position.y=0.72;carG.add(bh2);
- var sn1=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,1.2,8),mDetail);sn1.position.set(1.15,2.0,-0.85);carG.add(sn1);
- var sn2=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.07,0.35,8),mDetail);sn2.rotation.x=0.5;sn2.position.set(1.15,2.62,-0.85);carG.add(sn2);
- var jerry=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.45,0.2),new THREE.MeshStandardMaterial({color:0x8a2a22,roughness:0.6,metalness:0.3}));
- jerry.position.set(0.45,2.4,-0.35);jerry.castShadow=true;carG.add(jerry);
- var sac=new THREE.Mesh(new THREE.SphereGeometry(0.4,8,6),new THREE.MeshStandardMaterial({color:0x5a4a30,roughness:0.95}));
- sac.scale.set(1,0.7,1.3);sac.position.set(-0.45,2.35,-0.3);sac.castShadow=true;carG.add(sac);
- var mBrou=new THREE.MeshBasicMaterial({color:0xffe9a0});
- var bl1=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.1,0.06,8),mBrou);bl1.rotation.x=Math.PI/2;bl1.position.set(-0.85,0.5,2.42);carG.add(bl1);
- var bl2=bl1.clone();bl2.position.x=0.85;carG.add(bl2);
- var bande=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.02,1.0),new THREE.MeshStandardMaterial({color:0x111318,roughness:0.5,metalness:0.4}));
- bande.position.set(0,1.385,1.85);carG.add(bande);
- var gyBase=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.08,8),mDetail);
- gyBase.position.set(0,2.32,-0.1);carG.add(gyBase);
- var gyroM=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,8),new THREE.MeshBasicMaterial({color:0xff8800}));
- gyroM.position.set(0,2.44,-0.1);carG.add(gyroM);
- var gyroL=new THREE.PointLight(0xff8800,1.4,20,2);
- gyroL.position.set(0,2.55,-0.1);carG.add(gyroL);
- car.gyroM=gyroM;car.gyroL=gyroL;
+ var rt1=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.18,6),mCarF);
+ rt1.position.set(-1.02,1.02,0.72);rt1.rotation.z=0.5;carG.add(rt1);
+ var rt2=rt1.clone();rt2.position.x=1.02;rt2.rotation.z=-0.5;carG.add(rt2);
+ var retro=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.1,0.07),mCarF);
+ retro.position.set(-1.12,1.1,0.72);carG.add(retro);
+ var retro2=retro.clone();retro2.position.x=1.12;carG.add(retro2);
+ var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.2,10),mJante);
+ pot.rotation.x=Math.PI/2;pot.position.set(-0.38,0.34,-2.32);carG.add(pot);
+ var pot2=pot.clone();pot2.position.x=0.38;carG.add(pot2);
  var mPlaque=new THREE.MeshStandardMaterial({color:0xe8e8e0,roughness:0.5});
- var pl1=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.16,0.03),mPlaque);
- pl1.position.set(0,0.72,2.44);carG.add(pl1);
- var pl2=pl1.clone();pl2.position.set(0,0.72,-2.42);pl2.rotation.y=Math.PI;carG.add(pl2);
- var mCadre=new THREE.MeshStandardMaterial({color:0x22252a,roughness:0.5,metalness:0.5});
- var cf1=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.22,0.02),mCadre);cf1.position.set(0,0.72,2.455);carG.add(cf1);
- var cf2=cf1.clone();cf2.position.set(0,0.72,-2.435);carG.add(cf2);
- var wg1=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.02,0.5),mDetail);
- wg1.position.set(-0.55,1.6,1.28);wg1.rotation.y=0.15;wg1.rotation.z=0.06;carG.add(wg1);
- var wg2=wg1.clone();wg2.position.x=0.55;wg2.rotation.y=-0.15;carG.add(wg2);
- var mp1=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.07,2.3),mDetail);
- mp1.position.set(-1.3,0.42,0);mp1.castShadow=true;carG.add(mp1);
- var mp2=mp1.clone();mp2.position.x=1.3;carG.add(mp2);
- var ecope=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.13,0.5),mDetail);
- ecope.position.set(0,1.44,1.45);ecope.castShadow=true;carG.add(ecope);
- var pelle=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.05,0.95),new THREE.MeshStandardMaterial({color:0x7a7268,roughness:0.7,metalness:0.3}));
- pelle.position.set(-0.45,1.43,1.15);pelle.rotation.y=0.08;pelle.castShadow=true;carG.add(pelle);
- var pioH=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.95,6),new THREE.MeshStandardMaterial({color:0x5a3d22,roughness:0.8}));
- pioH.rotation.x=Math.PI/2;pioH.position.set(0.45,1.44,1.15);pioH.castShadow=true;carG.add(pioH);
- var pioT=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.06,0.08),mDetail);
- pioT.position.set(0.45,1.44,1.6);carG.add(pioT);
- var fnd=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.18,1.5),mCarF);
- fnd.position.set(-1.3,0.98,1.55);fnd.castShadow=true;carG.add(fnd);
- var fnd2=fnd.clone();fnd2.position.z=-1.55;carG.add(fnd2);
- var fnd3=fnd.clone();fnd3.position.x=1.3;carG.add(fnd3);
- var fnd4=fnd.clone();fnd4.position.set(1.3,0.98,-1.55);carG.add(fnd4);
- var ap1=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.1,6),mCarF);
- ap1.position.set(-0.95,1.62,1.32);ap1.rotation.x=0.32;ap1.rotation.z=0.15;carG.add(ap1);
- var ap2=ap1.clone();ap2.position.x=0.95;ap2.rotation.z=-0.15;carG.add(ap2);
- var hv1=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.02,0.3),mDetail);
- hv1.position.set(-0.4,1.395,1.75);carG.add(hv1);
- var hv2=hv1.clone();hv2.position.x=0.4;carG.add(hv2);
- var ledCyan=new THREE.Mesh(new THREE.BoxGeometry(1.95,0.05,0.04),new THREE.MeshBasicMaterial({color:0x40e8ff}));
- ledCyan.position.set(0,1.08,2.36);carG.add(ledCyan);
- var ledRouge=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.05,0.04),mFeuAr);
- ledRouge.position.set(0,1.05,-2.36);carG.add(ledRouge);
- var mPhare=new THREE.MeshBasicMaterial({color:0xfff2c0});
- var phG=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),mPhare);phG.position.set(-0.75,0.95,2.32);carG.add(phG);
- var phD=phG.clone();phD.position.x=0.75;carG.add(phD);
- var phareG=new THREE.SpotLight(0xfff2c0,0,80,0.46,0.45,1.2);
- phareG.position.set(-0.75,1.1,2.2);carG.add(phareG);
- phareG.target.position.set(-0.75,-0.4,16);carG.add(phareG.target);
- var phareD=new THREE.SpotLight(0xfff2c0,0,80,0.46,0.45,1.2);
- phareD.position.set(0.75,1.1,2.2);carG.add(phareD);
- phareD.target.position.set(0.75,-0.4,16);carG.add(phareD.target);
- car.phares=[phareG,phareD];
+ var pl1=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.14,0.03),mPlaque);
+ pl1.position.set(0,0.42,2.41);carG.add(pl1);
+ var pl2=pl1.clone();pl2.position.set(0,0.42,-2.41);pl2.rotation.y=Math.PI;carG.add(pl2);
  var coneMat=new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
- var coneG=new THREE.ConeGeometry(2.8,15,12,1,true);
- coneG.rotateX(-Math.PI/2);coneG.translate(0,0,7.5);
- var cone1=new THREE.Mesh(coneG,coneMat);cone1.position.set(-0.75,1.0,2.25);carG.add(cone1);
- var cone2=new THREE.Mesh(coneG,coneMat);cone2.position.set(0.75,1.0,2.25);carG.add(cone2);
+ var coneG=new THREE.ConeGeometry(2.2,13,12,1,true);
+ coneG.rotateX(-Math.PI/2);coneG.translate(0,0,6.5);
+ var cone1=new THREE.Mesh(coneG,coneMat);cone1.position.set(-0.62,0.8,2.1);carG.add(cone1);
+ var cone2=new THREE.Mesh(coneG,coneMat);cone2.position.set(0.62,0.8,2.1);carG.add(cone2);
  car.cones=[cone1,cone2];
  scene.add(carG);
  carG.traverse(function(o){
-  if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){o.material.envMap=cubeRT.texture;o.material.envMapIntensity=0.85}
+  if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){o.material.envMap=cubeRT.texture;o.material.envMapIntensity=0.9}
  });
  mJante.envMapIntensity=1.35;
 })();
@@ -1029,7 +975,7 @@ function degatsVoiture(d){
    joueur.enVoiture=false;degatsJoueur(22);
    joueur.x=car.x+3;joueur.z=car.z+3;
   }
-  toast('XPENG détruit ! Un nouveau arrive au camp dans 22 s…');
+  toast('911 détruite ! Une nouvelle arrive au camp dans 22 s…');
   majCroix();
  }
 }
@@ -1071,7 +1017,7 @@ function pz2(){return joueur.enVoiture?car.z:joueur.z}
 /* ============ QUÊTES ============ */
 var quete=0;
 function majObjectif(){
- if(quete===0)elObj.innerHTML='Montez dans le XPENG <b>(E à côté du véhicule)</b>';
+ if(quete===0)elObj.innerHTML='Montez dans la Porsche 911 <b>(E à côté du véhicule)</b>';
  else if(quete===1)elObj.innerHTML='Détruisez les 4 nids de monstres <b>('+nestsDetruits+'/4)</b> — écrasez-les à pleine vitesse ou tirez sur le cœur';
  else if(quete===2)elObj.innerHTML='Abattez <b>GORGATH</b> à la Tour Noire (marquée en violet sur la carte)'+(boss&&!boss.mort?' — '+Math.ceil(boss.hp/boss.hpMax*100)+'%':'');
  else elObj.innerHTML='Les Terres Mutées sont libres. <b>Victoire !</b>';
@@ -1183,9 +1129,9 @@ function majVoiture(dt){
   if(Math.random()<dt*8)fumee(car.x,hauteur(car.x,car.z)+1.5,car.z,1,true);
   if(car.respawn<=0){
    car.morte=false;car.hp=100;car.x=6;car.z=8;car.angle=0.6;car.speed=0;
-   carG.children[0].material.color.set(0xe8eaee);
-   carG.children[1].material.color.set(0x2e343c);
-   toast('Nouveau XPENG livré au camp !');majBarres();
+   carG.children[0].material.color.set(0xd5001c);
+   carG.children[1].material.color.set(0x14161a);
+   toast('Nouvelle Porsche 911 livrée au camp !');majBarres();
   }
   carG.position.set(car.x,hauteur(car.x,car.z),car.z);
   sMoteur(0);
@@ -1263,9 +1209,6 @@ function majVoiture(dt){
   car.roues[w].rotation.x+=car.speed*dt*1.9;
   if(w<2)car.roues[w].rotation.y=steerVis;
  }
- var gyOn=(enV&&Math.floor(horlogeTime*3)%2===0);
- car.gyroM.visible=gyOn;
- car.gyroL.visible=gyOn;
  if(enV&&av&&Math.abs(car.speed)<16&&Math.random()<dt*9){
   fumee(car.x-fx*2.55,hauteur(car.x,car.z)+0.45,car.z-fz*2.55,1);
  }
