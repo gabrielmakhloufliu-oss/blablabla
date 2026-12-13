@@ -15,6 +15,10 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 #voitNiv{background:linear-gradient(90deg,#b8862e,#f0c560)}
 #mun{right:14px;bottom:14px;text-align:right;background:rgba(10,14,18,.72);border:1px solid #3d4a3a;border-radius:8px;padding:8px 14px;font-size:22px;font-weight:bold}
 #mun small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+#selArmes{right:14px;bottom:150px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.slotA{background:rgba(10,14,18,.72);border:1px solid #3d4a3a;border-radius:6px;padding:4px 10px;font-size:13px;letter-spacing:.08em;opacity:.55;color:#e8e2d0}
+.slotA.actif{opacity:1;border-color:#d9a441;color:#ffe9a8;font-weight:bold}
+.slotA b{color:#d9a441;margin-right:8px}
 #vitesse{right:14px;bottom:86px;text-align:right;font-size:26px;font-weight:bold;color:#f0c560;text-shadow:0 2px 8px #000}
 #vitesse small{font-size:12px;opacity:.7}
 #obj{top:14px;left:50%;transform:translateX(-50%);background:rgba(10,14,18,.78);border:1px solid #8a6d2f;border-radius:10px;padding:8px 18px;font-size:15px;color:#ffe9a8;max-width:80vw;text-align:center}
@@ -52,6 +56,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
  <div class="barre"><div class="lab"><span>4x4</span><span id="voitTxt">100</span></div><div class="fond"><div class="niv" id="voitNiv" style="width:100%"></div></div></div>
 </div>
 <div class="hud" id="mun"><span id="munTxt">30 / 90</span><small id="munNom">Carabine · touches 1-4</small></div>
+<div class="hud" id="selArmes"></div>
 <div class="hud" id="vitesse">0 <small>km/h</small></div>
 <div class="hud" id="obj">Objectif : <b id="objTxt">…</b></div>
 <canvas class="hud" id="carte" width="150" height="150"></canvas>
@@ -797,7 +802,15 @@ var elVoit=document.getElementById('voitNiv'),elVoitT=document.getElementById('v
 var elMun=document.getElementById('munTxt'),elVit=document.getElementById('vitesse');
 var elObj=document.getElementById('objTxt'),elCroix=document.getElementById('croix');
 var elDeg=document.getElementById('degats'),elEcl=document.getElementById('eclat');
-function majMun(){var w=A();elMun.innerHTML=w.mag+' / '+(w.res<0?'∞':w.res);document.getElementById('munNom').innerHTML=w.nom+' · touches 1-4'}
+function majMun(){var w=A();elMun.innerHTML=w.mag+' / '+(w.res<0?'∞':w.res);document.getElementById('munNom').innerHTML=w.nom+' · touches 1-4';majSelArmes()}
+function majSelArmes(){
+ var el=document.getElementById('selArmes');
+ if(!el.getAttribute('data-ok')){
+  var h='';for(var i=0;i<armes.length;i++)h+='<div class="slotA" id="slotA'+i+'"><b>'+(i+1)+'</b>'+armes[i].nom+'</div>';
+  el.innerHTML=h;el.setAttribute('data-ok','1');
+ }
+ for(var j=0;j<armes.length;j++){var e2=document.getElementById('slotA'+j);if(e2)e2.className='slotA'+(j===armeAct?' actif':'')}
+}
 function majBarres(){
  elPv.style.width=clamp(joueur.hp,0,100)+'%';elPvT.innerHTML=Math.ceil(clamp(joueur.hp,0,100));
  elVoit.style.width=clamp(car.hp,0,100)+'%';elVoitT.innerHTML=car.morte?'DÉTRUIT':Math.ceil(clamp(car.hp,0,100));
