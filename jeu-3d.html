@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 <div class="hud" id="lunette"><div id="retH"></div><div id="retV"></div><div id="retC"></div><div id="milH"></div><div id="milV"></div></div>
 <div class="hud" id="barres">
  <div class="barre"><div class="lab"><span>Santé</span><span id="pvTxt">100</span></div><div class="fond"><div class="niv" id="pvNiv" style="width:100%"></div></div></div>
- <div class="barre"><div class="lab"><span>4x4</span><span id="voitTxt">100</span></div><div class="fond"><div class="niv" id="voitNiv" style="width:100%"></div></div></div>
+ <div class="barre"><div class="lab"><span>XPENG</span><span id="voitTxt">100</span></div><div class="fond"><div class="niv" id="voitNiv" style="width:100%"></div></div></div>
 </div>
 <div class="hud" id="mun"><span id="munTxt">30 / 90</span><small id="munNom">Carabine · touches 1-4</small></div>
 <div class="hud" id="selArmes"></div>
@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 <div class="hud" id="toasts"></div>
 <div class="ecran" id="debut">
  <h1>LA DERNIÈRE ROUTE 3D</h1>
- <p>Les Terres Mutées sont envahies de créatures sorties de leurs nids. Votre 4x4 est votre meilleure arme : <span class="touche">écrasez-les à pleine vitesse</span>, ou descendez et <span class="touche">tirez à la carabine</span>. Détruisez les <b>4 nids</b>, puis affrontez <b>Gorgath</b> à la Tour Noire.<br><br>
+ <p>Les Terres Mutées sont envahies de créatures sorties de leurs nids. Votre XPENG est votre meilleure arme : <span class="touche">écrasez-les à pleine vitesse</span>, ou descendez et <span class="touche">tirez à la carabine</span>. Détruisez les <b>4 nids</b>, puis affrontez <b>Gorgath</b> à la Tour Noire.<br><br>
  <span class="touche">ZQSD / WASD</span> conduire · <span class="touche">E</span> monter / descendre · <span class="touche">Souris</span> viser · <span class="touche">Clic</span> tirer · <span class="touche">R</span> recharger · <span class="touche">1-4</span> changer d'arme · <span class="touche">Clic droit</span> viser · <span class="touche">Maj</span> sprinter · <span class="touche">Espace</span> sauter (à pied) · <span class="touche">M</span> son</p>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><span style="font-size:14px">Sensibilité souris :</span><input id="sensi" type="range" min="20" max="200" value="100"><span id="sensiVal" style="font-size:14px;min-width:44px;text-align:left">1.0x</span></div>
  <button id="jouer">JOUER</button>
@@ -572,8 +572,8 @@ eauMat.envMap=cubeRT.texture;eauMat.envMapIntensity=0.9;
 var carG=new THREE.Group();
 var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[]};
 (function(){
- var mCar=new THREE.MeshStandardMaterial({color:0xa8352a,metalness:0.75,roughness:0.22});
- var mCarF=new THREE.MeshStandardMaterial({color:0x8a2a22,metalness:0.7,roughness:0.3});
+ var mCar=new THREE.MeshStandardMaterial({color:0xe8eaee,metalness:0.85,roughness:0.16});
+ var mCarF=new THREE.MeshStandardMaterial({color:0x2e343c,metalness:0.8,roughness:0.25});
  var corps=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.85,4.6),mCar);
  corps.position.y=0.95;corps.castShadow=true;carG.add(corps);
  var cabine=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.75,2.2),mCarF);
@@ -678,6 +678,10 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[]};
  var hv1=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.02,0.3),mDetail);
  hv1.position.set(-0.4,1.395,1.75);carG.add(hv1);
  var hv2=hv1.clone();hv2.position.x=0.4;carG.add(hv2);
+ var ledCyan=new THREE.Mesh(new THREE.BoxGeometry(1.95,0.05,0.04),new THREE.MeshBasicMaterial({color:0x40e8ff}));
+ ledCyan.position.set(0,1.08,2.36);carG.add(ledCyan);
+ var ledRouge=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.05,0.04),mFeuAr);
+ ledRouge.position.set(0,1.05,-2.36);carG.add(ledRouge);
  var mPhare=new THREE.MeshBasicMaterial({color:0xfff2c0});
  var phG=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),mPhare);phG.position.set(-0.75,0.95,2.32);carG.add(phG);
  var phD=phG.clone();phD.position.x=0.75;carG.add(phD);
@@ -1025,7 +1029,7 @@ function degatsVoiture(d){
    joueur.enVoiture=false;degatsJoueur(22);
    joueur.x=car.x+3;joueur.z=car.z+3;
   }
-  toast('4x4 détruit ! Un nouveau arrive au camp dans 22 s…');
+  toast('XPENG détruit ! Un nouveau arrive au camp dans 22 s…');
   majCroix();
  }
 }
@@ -1067,7 +1071,7 @@ function pz2(){return joueur.enVoiture?car.z:joueur.z}
 /* ============ QUÊTES ============ */
 var quete=0;
 function majObjectif(){
- if(quete===0)elObj.innerHTML='Montez dans le 4x4 <b>(E à côté du véhicule)</b>';
+ if(quete===0)elObj.innerHTML='Montez dans le XPENG <b>(E à côté du véhicule)</b>';
  else if(quete===1)elObj.innerHTML='Détruisez les 4 nids de monstres <b>('+nestsDetruits+'/4)</b> — écrasez-les à pleine vitesse ou tirez sur le cœur';
  else if(quete===2)elObj.innerHTML='Abattez <b>GORGATH</b> à la Tour Noire (marquée en violet sur la carte)'+(boss&&!boss.mort?' — '+Math.ceil(boss.hp/boss.hpMax*100)+'%':'');
  else elObj.innerHTML='Les Terres Mutées sont libres. <b>Victoire !</b>';
@@ -1179,9 +1183,9 @@ function majVoiture(dt){
   if(Math.random()<dt*8)fumee(car.x,hauteur(car.x,car.z)+1.5,car.z,1,true);
   if(car.respawn<=0){
    car.morte=false;car.hp=100;car.x=6;car.z=8;car.angle=0.6;car.speed=0;
-   carG.children[0].material.color.set(0xa8352a);
-   carG.children[1].material.color.set(0x8a2a22);
-   toast('Nouveau 4x4 livré au camp !');majBarres();
+   carG.children[0].material.color.set(0xe8eaee);
+   carG.children[1].material.color.set(0x2e343c);
+   toast('Nouveau XPENG livré au camp !');majBarres();
   }
   carG.position.set(car.x,hauteur(car.x,car.z),car.z);
   sMoteur(0);
@@ -1195,11 +1199,11 @@ function majVoiture(dt){
   var st=((touches.KeyA||touches.ArrowLeft)?1:0)-((touches.KeyD||touches.ArrowRight)?1:0);
   if(fr&&Math.abs(car.speed)>2)car.speed-=Math.sign(car.speed)*26*dt;
   else{
-   if(av)car.speed+=26*dt;
+   if(av)car.speed+=34*dt;
    if(rc)car.speed-=16*dt;
   }
   car.speed-=car.speed*0.4*dt;
-  car.speed=clamp(car.speed,-13,36);
+  car.speed=clamp(car.speed,-13,89);
   if(st!==0&&Math.abs(car.speed)>0.4){
    var f=clamp(Math.abs(car.speed)/16,0.2,1);
    car.angle+=st*2.1*f*dt*Math.sign(car.speed);
@@ -1268,7 +1272,7 @@ function majVoiture(dt){
  if(enV&&Math.abs(car.speed)>13&&Math.random()<dt*22){
   particule(poolN,car.x-fx*2.2+rand(-0.8,0.8),hauteur(car.x,car.z)+0.3,car.z-fz*2.2+rand(-0.8,0.8),rand(-1,1),rand(0.5,2),rand(-1,1),rand(0.5,1.2),0.55,0.48,0.36,-0.5);
  }
- if(enV)sMoteur(clamp(Math.abs(car.speed)/36,0.08,1));else if(engGain)engGain.gain.value=0;
+ if(enV)sMoteur(clamp(Math.abs(car.speed)/89,0.08,1));else if(engGain)engGain.gain.value=0;
  if(car.hp<30&&Math.random()<dt*6)fumee(car.x+fx*1.5,hauteur(car.x,car.z)+1.4,car.z+fz*1.5,1,true);
  if(enV&&dist2(car.x,car.z,CAMP.x,CAMP.z)<196&&car.hp<100){car.hp=Math.min(100,car.hp+7*dt);majBarres()}
 }
@@ -1431,7 +1435,7 @@ function majCamera(dt){
   camera.position.y=lerp(camera.position.y,dy,clamp(dt*4.5,0,1));
   camera.position.z=lerp(camera.position.z,dz,clamp(dt*4.5,0,1));
   camera.lookAt(car.x+fx*6,hauteur(car.x,car.z)+2,car.z+fz*6);
-  camera.fov=lerp(camera.fov,66+Math.abs(car.speed)*0.28,clamp(dt*3,0,1));
+  camera.fov=lerp(camera.fov,66+Math.min(Math.abs(car.speed)*0.28,20),clamp(dt*3,0,1));
   camera.updateProjectionMatrix();
  }else{
   var ey=joueur.y+1.66+(joueur.vitesse?Math.sin(bobT)*0.05:0);
