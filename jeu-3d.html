@@ -1035,7 +1035,10 @@ function majJet(dt){
  if(tirHold&&jet.cd<=0){jet.cd=0.12;tirJet()}
 }
 function tirJet(){
- var orig=new THREE.Vector3(jet.x+Math.sin(jet.angle)*4.5,jet.y+1.5,jet.z+Math.cos(jet.angle)*4.5);
+ jet.cote=-(jet.cote||1);
+ jet.g.updateMatrixWorld();
+ var orig=new THREE.Vector3(jet.cote*0.42,1.5,5.4);
+ jet.g.localToWorld(orig);
  var dir=new THREE.Vector3(Math.sin(jet.angle),clamp(jet.vy*0.04,-0.45,0.45),Math.cos(jet.angle)).normalize();
  sTir();
  var cible=toucheSpheres(orig,dir,monstres,1.3);
@@ -1306,6 +1309,16 @@ var car={x:4,z:6,angle:0.6,speed:0,hp:100,morte:false,respawn:0,roues:[],flammeT
   if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){o.material.envMap=cubeRT.texture;o.material.envMapIntensity=0.9}
  });
  mJante.envMapIntensity=1.35;
+ var volant=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.03,10,24),new THREE.MeshStandardMaterial({color:0x14161a,roughness:0.55,metalness:0.3}));
+ volant.position.set(-0.42,1.04,0.66);volant.rotation.x=-1.12;volant.frustumCulled=false;carG.add(volant);
+ var moyeu=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,8),new THREE.MeshStandardMaterial({color:0x2c2f34,metalness:0.7,roughness:0.3}));
+ moyeu.position.set(-0.42,1.04,0.66);moyeu.frustumCulled=false;carG.add(moyeu);
+ var plancheC=new THREE.Mesh(new THREE.BoxGeometry(1.55,0.32,0.5),new THREE.MeshStandardMaterial({color:0x17191d,metalness:0.35,roughness:0.65}));
+ plancheC.position.set(0,0.98,0.98);plancheC.rotation.x=0.28;plancheC.frustumCulled=false;carG.add(plancheC);
+ var compteC=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.16),new THREE.MeshBasicMaterial({color:0x39d17a}));
+ compteC.position.set(-0.42,1.1,0.82);compteC.rotation.y=Math.PI;compteC.rotation.x=-0.3;compteC.frustumCulled=false;carG.add(compteC);
+ var ecranC=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.2),new THREE.MeshBasicMaterial({color:0x2a6a9a}));
+ ecranC.position.set(0.2,1.08,0.84);ecranC.rotation.y=Math.PI;ecranC.rotation.x=-0.3;ecranC.frustumCulled=false;carG.add(ecranC);
 })();
 function poserVoiture(){
  carG.position.set(car.x,hauteur(car.x,car.z),car.z);
@@ -2176,16 +2189,14 @@ function majCamera(dt){
   return;
  }
  if(joueur.enVoiture){
-  var fx=Math.sin(car.angle),fz=Math.cos(car.angle);
-  var dx=car.x-fx*9.2,dz=car.z-fz*9.2,dy=hauteur(car.x,car.z)+4.4;
-  var cf=clamp(dt*(4.5+Math.abs(car.speed)*0.35),0,1);
-  camera.position.x=lerp(camera.position.x,dx,cf);
-  camera.position.y=lerp(camera.position.y,dy,cf);
-  camera.position.z=lerp(camera.position.z,dz,cf);
-  var hc=hauteur(camera.position.x,camera.position.z)+2.6;
-  if(camera.position.y<hc)camera.position.y=hc;
-  camera.lookAt(car.x+fx*6,hauteur(car.x,car.z)+2,car.z+fz*6);
-  camera.fov=lerp(camera.fov,66+Math.min(Math.abs(car.speed)*0.28,20),clamp(dt*3,0,1));
+  carG.updateMatrixWorld();
+  var cLoc=new THREE.Vector3(-0.42,1.16,0.3);
+  carG.localToWorld(cLoc);
+  camera.position.copy(cLoc);
+  var vLoc=new THREE.Vector3(-0.42,1.02,14);
+  carG.localToWorld(vLoc);
+  camera.lookAt(vLoc);
+  camera.fov=lerp(camera.fov,74+Math.min(Math.abs(car.speed)*0.15,8),clamp(dt*6,0,1));
   camera.updateProjectionMatrix();
  }else{
   var ey=joueur.y+1.66+(joueur.vitesse?Math.sin(bobT)*0.05:0);
@@ -2313,7 +2324,7 @@ function boucle(){
   recul=Math.max(0,recul-dt*0.16);
   for(var ar=0;ar<modelesArmes.length;ar++){
    var am=modelesArmes[ar];
-   am.visible=(ar===armeAct&&!joueur.enVoiture&&joueur.vivant);
+   am.visible=(ar===armeAct&&!joueur.enVoiture&&!jet.en&&joueur.vivant);
    var cx0=visee?0:(ar===2?0.2:0.22);
    am.position.x=lerp(am.position.x,cx0,clamp(dt*14,0,1));
    am.position.y=(ar===2?-0.24:-0.2)+(joueur.vitesse?Math.sin(bobT)*0.012:0)-recul*3;
