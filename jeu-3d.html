@@ -113,12 +113,12 @@ function fbm(x,y){return vnoise(x,y)*0.55+vnoise(x*2.1,y*2.1)*0.28+vnoise(x*4.3,
 function distSeg(px,pz,ax,az,bx,bz){var dx=bx-ax,dz=bz-az;var t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1),0,1);return Math.sqrt(dist2(px,pz,ax+dx*t,az+dz*t))}
 
 /* ============ TERRAIN ============ */
-var DEMI=1400;
+var DEMI=2200;
 function hauteurBrute(x,z){
  var h=fbm(x*0.008,z*0.008)*36-10;
  h+=Math.sin(x*0.02)*Math.cos(z*0.017)*3;
  var d=Math.sqrt(x*x+z*z);
- if(d>1150){var t=(d-1150)/220;h+=t*t*110}
+ if(d>1950){var t=(d-1950)/320;h+=t*t*130}
  return h;
 }
 var ZONES_PLATES=[{x:0,z:0,r:30},{x:700,z:290,r:26},{x:-760,z:-330,r:26},{x:380,z:-790,r:26},{x:-320,z:650,r:26},{x:-780,z:520,r:34},{x:520,z:-260,r:24},{x:-560,z:-40,r:24},{x:0,z:-40,r:24},{x:0,z:-90,r:24},{x:0,z:-140,r:24}];
@@ -192,7 +192,7 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.18;
 var scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x9db4c8,0.00085);
+scene.fog=new THREE.FogExp2(0x9db4c8,0.00062);
 var camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.1,5000);
 camera.position.set(0,8,14);
 
@@ -245,12 +245,12 @@ var CIEL_MAT=new THREE.ShaderMaterial({
  vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
  fragmentShader:'varying vec3 vDir;uniform vec3 hHaut;uniform vec3 hBas;uniform vec3 hSoleil;uniform vec3 posSoleil;void main(){float t=clamp(vDir.y*0.5+0.5,0.0,1.0);vec3 c=mix(hBas,hHaut,pow(t,0.62));float hor=pow(1.0-abs(vDir.y),6.0);c=mix(c,(hBas+hSoleil)*0.5,hor*0.4);float sd=dot(normalize(vDir),normalize(posSoleil));c+=hSoleil*pow(max(sd,0.0),400.0)*3.2;c+=hSoleil*pow(max(sd,0.0),10.0)*0.4;c+=hSoleil*pow(max(sd,0.0),2.5)*0.14;gl_FragColor=vec4(c,1.0);}'
 });
-var ciel=new THREE.Mesh(new THREE.SphereGeometry(1900,32,18),CIEL_MAT);
+var ciel=new THREE.Mesh(new THREE.SphereGeometry(3800,32,18),CIEL_MAT);
 scene.add(ciel);
 /* Étoiles */
 (function(){
  var n=1400,pos=new Float32Array(n*3);
- for(var i=0;i<n;i++){var th=Math.random()*Math.PI*2,ph=Math.acos(rand(-0.15,1));var r=1700;
+ for(var i=0;i<n;i++){var th=Math.random()*Math.PI*2,ph=Math.acos(rand(-0.15,1));var r=3400;
   pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=r*Math.cos(ph);pos[i*3+2]=r*Math.sin(ph)*Math.sin(th)}
  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
  window.etoiles=new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe8ff,size:2.6,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false}));
@@ -412,7 +412,7 @@ var haloSoleil=new THREE.Sprite(new THREE.SpriteMaterial({map:texHalo,transparen
 haloSoleil.scale.set(320,320,1);scene.add(haloSoleil);
 /* Touffes d'herbe */
 (function(){
- var N2=5200,gH=new THREE.ConeGeometry(0.16,0.6,5);gH.translate(0,0.3,0);
+ var N2=7500,gH=new THREE.ConeGeometry(0.16,0.6,5);gH.translate(0,0.3,0);
  var dummy=new THREE.Object3D();
  var iH=new THREE.InstancedMesh(gH,new THREE.MeshLambertMaterial({color:0x64803a}),N2);iH.name='herbe';
  var k=0,ess=0;
@@ -433,7 +433,7 @@ haloSoleil.scale.set(320,320,1);scene.add(haloSoleil);
 })();
 /* Fleurs */
 (function(){
- var N=700,dummy=new THREE.Object3D();
+ var N=1050,dummy=new THREE.Object3D();
  var cols=[0xd84848,0xe8d24a,0xe8e8e0,0xc86ad8];
  var geoF=new THREE.SphereGeometry(0.14,6,5);geoF.translate(0,0.5,0);
  var im=new THREE.InstancedMesh(geoF,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7}),N);im.name='fleurs';
@@ -1023,7 +1023,7 @@ function majTorax(dt){
  toraxCd-=dt;
  if(toraxCd<=0){toraxCd=9;
   if(torax.length<12){
-   var aa=Math.random()*6.28,r2=rand(200,900);
+   var aa=Math.random()*6.28,r2=rand(250,1400);
    creerTorax(Math.sin(aa)*r2,rand(45,130),Math.cos(aa)*r2);
   }
  }
@@ -1060,7 +1060,7 @@ function majTorax(dt){
   }
  }
 }
-(function(){for(var i=0;i<8;i++)creerTorax(rand(-1000,1000),rand(50,130),rand(-1000,1000))})();
+(function(){for(var i=0;i<14;i++)creerTorax(rand(-1800,1800),rand(50,170),rand(-1800,1800))})();
 
 /* ============ PILOTAGE DE L'AVION DE CHASSE ============ */
 function majJet(dt){
@@ -1071,21 +1071,21 @@ function majJet(dt){
  if(touches.KeyW||touches.ArrowUp)accel=1;
  if(touches.KeyS||touches.ArrowDown)accel=-1;
  jet.speed+=accel*46*dt;
- jet.speed-=jet.speed*0.2*dt;
- if(jet.y>sol+0.4&&jet.speed<16)jet.speed=Math.min(110,jet.speed+46*dt);
- jet.speed=clamp(jet.speed,0,110);
+ jet.speed-=jet.speed*0.13*dt;
+ if(jet.y>sol+0.4&&jet.speed<16)jet.speed=Math.min(320,jet.speed+46*dt);
+ jet.speed=clamp(jet.speed,0,320);
  var st=((touches.KeyA||touches.ArrowLeft)?1:0)-((touches.KeyD||touches.ArrowRight)?1:0);
- jet.angle+=st*(0.62+jet.speed*0.014)*dt;
+ jet.angle+=st*(0.62+Math.min(jet.speed,60)*0.014)*dt;
  var monter=((touches.KeyC||touches.ArrowDown)?1:0)-((touches.KeyV||touches.ArrowUp)?1:0);
  var py=jet.y;
  if(jet.y<=sol+0.25){
-  if(jet.speed>24)jet.y+=12*dt;else jet.y=sol;
+  if(jet.speed>139)jet.y+=22*dt;else jet.y=sol;
  }else{
-  if(monter>0)jet.y+=34*dt;
-  else if(monter<0)jet.y-=30*dt;
+  if(monter>0)jet.y+=(26+jet.speed*0.22)*dt;
+  else if(monter<0)jet.y-=(24+jet.speed*0.18)*dt;
   if(jet.speed<13)jet.y-=15*dt;
  }
- jet.y=Math.min(jet.y,2000);
+ jet.y=Math.min(jet.y,4000);
  jet.y=Math.max(jet.y,sol);
  jet.x+=Math.sin(jet.angle)*jet.speed*dt;
  jet.z+=Math.cos(jet.angle)*jet.speed*dt;
@@ -1122,7 +1122,7 @@ function majJet(dt){
  if(ombreJet)ombreJet.position.set(jet.x,sol+0.12,jet.z);
  if(jet.postC){jet.postC.visible=(jet.speed>45);
   if(jet.postC.visible)jet.postC.scale.set(1,0.8+Math.random()*0.6,1)}
- sMoteur(clamp(jet.speed/110,0.2,1));
+ sMoteur(clamp(jet.speed/320,0.2,1));
  jet.cd=Math.max(0,jet.cd-dt);
  if(tirHold&&jet.cd<=0){jet.cd=0.12;tirJet()}
 }
@@ -1777,9 +1777,9 @@ function degatsJoueur(d){
 /* ============ MINIMAP ============ */
 var carte=document.getElementById('carte'),ctx=carte.getContext('2d');
 function dessinerCarte(){
- var S=carte.width,ech=S/2900;
- function mx(x){return (x+1450)*ech}
- function mz(z){return (z+650)*ech}
+ var S=carte.width,ech=S/4600;
+ function mx(x){return (x+2300)*ech}
+ function mz(z){return (z+2300)*ech}
  ctx.clearRect(0,0,S,S);
  ctx.fillStyle='rgba(10,20,12,0.85)';ctx.fillRect(0,0,S,S);
  ctx.strokeStyle='rgba(120,160,90,0.25)';ctx.strokeRect(4,4,S-8,S-8);
