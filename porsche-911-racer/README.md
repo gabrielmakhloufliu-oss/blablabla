@@ -20,7 +20,6 @@ Puis ouvrir http://localhost:8000 dans un navigateur compatible WebGL 2.
 | Touche | Action |
 | --- | --- |
 | `Z Q S D` / `WASD` / Flèches | Accélérer, freiner, tourner |
-| `C` | Changer de caméra (poursuite / rapprochée / capot) |
 | `R` | Replacer la voiture sur la piste |
 | `M` | Couper / activer le son moteur |
 

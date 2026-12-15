@@ -178,17 +178,12 @@ const audio = new EngineAudio();
 const keys = {};
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
-  if (e.code === 'KeyC') camMode = (camMode + 1) % 3;
   if (e.code === 'KeyM') audio.toggle();
   if (e.code === 'KeyR' && state !== 'intro') respawn();
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-let camMode = 0;
-const camPos = new THREE.Vector3();
-let camInit = false;
-const _desired = new THREE.Vector3();
 const _tmp = new THREE.Vector3();
 
 function respawn() {
@@ -197,7 +192,6 @@ function respawn() {
   player.heading = Math.atan2(t.x, t.z);
   player.speed = 0;
   player.slide = 0;
-  camInit = false;
 }
 
 let state = 'intro';
@@ -370,23 +364,14 @@ function updateCamera(dt) {
     return;
   }
   const fx = Math.sin(player.heading), fz = Math.cos(player.heading);
-  if (camMode === 2) {
-    camera.position.set(player.pos.x + fx * 0.4, 1.25, player.pos.z + fz * 0.4);
-    camera.lookAt(player.pos.x + fx * 30, 1.0, player.pos.z + fz * 30);
-  } else {
-    const back = camMode === 0 ? 9.5 : 6.8;
-    const height = camMode === 0 ? 3.6 : 2.7;
-    _desired.set(
-      player.pos.x - fx * back + (-Math.cos(player.heading)) * player.slide * 0.12,
-      height,
-      player.pos.z - fz * back + Math.sin(player.heading) * player.slide * 0.12
-    );
-    camPos.lerp(_desired, camInit ? 1 - Math.exp(-dt * 4.5) : 1);
-    camInit = true;
-    camera.position.copy(camPos);
-    camera.lookAt(player.pos.x + fx * 5, 1.1, player.pos.z + fz * 5);
-  }
-  const targetFov = (camMode === 2 ? 66 : 60) + Math.min(Math.abs(player.speed) / 64, 1) * 14;
+  const rx = -Math.cos(player.heading), rz = Math.sin(player.heading);
+  camera.position.set(
+    player.pos.x + fx * 1.35 + rx * player.slide * 0.03,
+    0.98,
+    player.pos.z + fz * 1.35 + rz * player.slide * 0.03
+  );
+  camera.lookAt(player.pos.x + fx * 40, 1.55, player.pos.z + fz * 40);
+  const targetFov = 68 + Math.min(Math.abs(player.speed) / 64, 1) * 16;
   if (Math.abs(camera.fov - targetFov) > 0.05) {
     camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
