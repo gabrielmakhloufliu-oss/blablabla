@@ -22,9 +22,9 @@ export class Opponent {
     this.applyTransform(0);
   }
 
-  update(dt, racing, raceTime) {
+  update(dt, racing, raceTime, rubber = 1) {
     const t = mod1ai(this.progress);
-    let target = this.track.speedLimitAt(t) * this.skill;
+    let target = this.track.speedLimitAt(t) * this.skill * rubber;
     if (this.finished) target = Math.min(target, 18);
 
     if (racing) {

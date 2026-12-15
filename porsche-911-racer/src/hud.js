@@ -17,6 +17,7 @@ export class HUD {
       time: byId('raceTime'),
       best: byId('bestLap'),
       speed: byId('speed'),
+      gear: byId('gear'),
       countdown: byId('countdown'),
       hint: byId('hint'),
       results: byId('results'),
@@ -42,6 +43,7 @@ export class HUD {
 
   update({ speed, lap, laps, rank, total, time, best }) {
     this.el.speed.textContent = Math.round(Math.abs(speed) * 3.6);
+    this.el.gear.textContent = speed < -0.5 ? 'R' : (Math.abs(speed) < 0.5 ? 'N' : String(1 + Math.min(5, Math.floor(Math.abs(speed) / 11))));
     this.el.lap.textContent = `TOUR ${Math.min(Math.max(lap + 1, 1), laps)}/${laps}`;
     this.el.pos.textContent = `P${rank}`;
     this.el.time.textContent = fmtTime(time);

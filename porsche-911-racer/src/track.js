@@ -263,6 +263,63 @@ export function createTrack(scene) {
   banner.castShadow = true;
   scene.add(banner);
 
+  const startLights = [];
+  const lightBar = new THREE.Group();
+  lightBar.position.copy(startP).setY(5.55);
+  lightBar.rotation.y = Math.PI + startHeading;
+  for (let i = 0; i < 5; i++) {
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x1a0505, emissive: 0xff2010, emissiveIntensity: 0.12, roughness: 0.4
+    });
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.5, 0.24), mat);
+    lamp.position.set((i - 2) * 0.52, 0, 0);
+    lightBar.add(lamp);
+    startLights.push(mat);
+  }
+  scene.add(lightBar);
+
+  const boardTexts = ['911 SPRINT', 'TURBO OIL', 'PIT STOP 24/7', 'CARRERA CUP', 'FLAT-SIX', 'GAS STATION'];
+  const boardGeo = new THREE.BoxGeometry(11, 4, 0.2);
+  const legGeo = new THREE.CylinderGeometry(0.14, 0.14, 3.4, 8);
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x2a2e34, roughness: 0.6, metalness: 0.5 });
+  boardTexts.forEach((text, i) => {
+    const j = Math.floor((i + 0.5) * N / boardTexts.length) % N;
+    const p = points[j], s = sides[j], t = tangents[j];
+    const sideSign = i % 2 === 0 ? 1 : -1;
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 192;
+    const g = c.getContext('2d');
+    g.fillStyle = i % 2 === 0 ? '#c1272d' : '#15181d';
+    g.fillRect(0, 0, 512, 192);
+    g.strokeStyle = '#f2f4f6';
+    g.lineWidth = 8;
+    g.strokeRect(8, 8, 496, 176);
+    g.fillStyle = '#f2f4f6';
+    g.font = 'italic 900 58px "Segoe UI", Arial, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 256, 96);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const board = new THREE.Mesh(boardGeo, new THREE.MeshStandardMaterial({
+      map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.7
+    }));
+    const offset = HALF_WIDTH + 11.5;
+    board.position.set(p.x + s.x * offset * sideSign, 4.2, p.z + s.z * offset * sideSign);
+    board.rotation.y = Math.atan2(t.x, t.z) - Math.PI / 2;
+    board.castShadow = true;
+    scene.add(board);
+    for (const legOff of [-4, 4]) {
+      const leg = new THREE.Mesh(legGeo, legMat);
+      const lx = p.x + s.x * offset * sideSign + t.x * legOff;
+      const lz = p.z + s.z * offset * sideSign + t.z * legOff;
+      leg.position.set(lx, 1.7, lz);
+      leg.castShadow = true;
+      scene.add(leg);
+    }
+  });
+
   const grandstand = new THREE.Group();
   const standBase = new THREE.Mesh(
     new THREE.BoxGeometry(30, 5, 8),
@@ -356,5 +413,5 @@ export function createTrack(scene) {
     return limits[Math.min(N - 1, Math.floor(mod1(t) * N))];
   }
 
-  return { N, length, seg, points, tangents, sides, halfWidth: HALF_WIDTH, startHeading, sampleAt, nearest, speedLimitAt };
+  return { N, length, seg, points, tangents, sides, halfWidth: HALF_WIDTH, startHeading, startLights, sampleAt, nearest, speedLimitAt };
 }

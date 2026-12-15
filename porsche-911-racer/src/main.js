@@ -282,6 +282,7 @@ function updatePlayer(dt) {
   for (const sp of player.parts.wheels.spinners) sp.rotation.z = player.parts.wheelRot;
   for (const st of player.parts.wheels.steers) st.rotation.y = player.steer * 0.42;
   player.parts.steeringWheel.rotation.z = player.steer * 2.6;
+  player.parts.gaugeNeedle.rotation.x = 2.2 - (Math.abs(player.speed) / 64) * 4.4;
 
   if (!player.onRoad && Math.abs(player.speed) > 6) {
     dustAcc += dt * 24;
@@ -367,16 +368,36 @@ function updateCamera(dt) {
   const fx = Math.sin(player.heading), fz = Math.cos(player.heading);
   const rx = -Math.cos(player.heading), rz = Math.sin(player.heading);
   const seatOffset = -0.33 + player.slide * 0.012;
+  const speedRatio = Math.min(Math.abs(player.speed) / 64, 1);
+  const shake = speedRatio * speedRatio * 0.012;
+  const lookOffset = seatOffset + player.steer * 7 + player.slide * 0.6;
   camera.position.set(
-    player.pos.x + fx * -0.18 + rx * seatOffset,
-    1.07,
-    player.pos.z + fz * -0.18 + rz * seatOffset
+    player.pos.x + fx * -0.18 + rx * seatOffset + (Math.random() - 0.5) * shake,
+    1.07 + (Math.random() - 0.5) * shake * 0.6,
+    player.pos.z + fz * -0.18 + rz * seatOffset + (Math.random() - 0.5) * shake
   );
-  camera.lookAt(player.pos.x + fx * 40 + rx * seatOffset, 1.32, player.pos.z + fz * 40 + rz * seatOffset);
-  const targetFov = 72 + Math.min(Math.abs(player.speed) / 64, 1) * 14;
+  camera.lookAt(player.pos.x + fx * 40 + rx * lookOffset, 1.32, player.pos.z + fz * 40 + rz * lookOffset);
+  camera.rotateZ(-player.steer * 0.045 - player.slide * 0.006);
+  const targetFov = 72 + speedRatio * 14;
   if (Math.abs(camera.fov - targetFov) > 0.05) {
     camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
+  }
+}
+
+function setStartLights(mode, count) {
+  for (let i = 0; i < track.startLights.length; i++) {
+    const m = track.startLights[i];
+    if (mode === 'off') {
+      m.emissive.setHex(0xff2010);
+      m.emissiveIntensity = 0.12;
+    } else if (mode === 'red') {
+      m.emissive.setHex(0xff2010);
+      m.emissiveIntensity = i < count ? 3.2 : 0.12;
+    } else {
+      m.emissive.setHex(0x2bff40);
+      m.emissiveIntensity = 3.2;
+    }
   }
 }
 
@@ -390,9 +411,11 @@ function animate() {
     countdownT -= dt;
     const n = Math.ceil(countdownT);
     hud.setCountdown(n >= 1 && n <= 3 ? String(n) : null);
+    setStartLights('red', Math.min(5, Math.max(0, Math.floor((3.2 - countdownT) / 0.64))));
     if (countdownT <= 0) {
       state = 'racing';
       hud.setCountdown('GO !');
+      setStartLights('green', 5);
       goTimer = 0.9;
       raceTime = 0;
     }
@@ -400,11 +423,20 @@ function animate() {
     if (state === 'racing') raceTime += dt;
     if (goTimer > 0) {
       goTimer -= dt;
-      if (goTimer <= 0) hud.setCountdown(null);
+      if (goTimer <= 0) {
+        hud.setCountdown(null);
+        setStartLights('off', 0);
+      }
     }
     updatePlayer(dt);
     const aiRacing = state === 'racing' || state === 'finished';
-    for (const o of opponents) o.update(dt, aiRacing, raceTime);
+    for (const o of opponents) {
+      const gap = player.progress - o.progress;
+      let rubber = 1;
+      if (gap > 0.12) rubber = 1.09;
+      else if (gap < -0.12) rubber = 0.93;
+      o.update(dt, aiRacing, raceTime, rubber);
+    }
     handleCollisions();
     checkFinish();
   }

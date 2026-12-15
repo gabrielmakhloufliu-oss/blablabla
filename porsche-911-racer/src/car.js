@@ -98,6 +98,20 @@ function buildInterior(bodyGeo) {
   cluster.position.set(0.32, 0.99, -0.33);
   interior.add(cluster);
 
+  const gaugePivot = new THREE.Group();
+  gaugePivot.position.set(0.295, 0.99, -0.33);
+  const needle = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.05, 0.008), new THREE.MeshStandardMaterial({
+    color: 0x330000, emissive: 0xff3020, emissiveIntensity: 1.6
+  }));
+  needle.position.y = 0.026;
+  gaugePivot.add(needle);
+  interior.add(gaugePivot);
+
+  const gaugeBezel = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.006, 8, 20), carbonMaterial);
+  gaugeBezel.position.set(0.29, 0.99, -0.33);
+  gaugeBezel.rotation.y = Math.PI / 2;
+  interior.add(gaugeBezel);
+
   const console_ = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.28), interiorMaterial);
   console_.position.set(-0.1, 0.46, 0);
   interior.add(console_);
@@ -138,7 +152,7 @@ function buildInterior(bodyGeo) {
   swContainer.add(swSpinner);
   interior.add(swContainer);
 
-  return { group: interior, steeringWheel: swSpinner };
+  return { group: interior, steeringWheel: swSpinner, gaugeNeedle: gaugePivot };
 }
 
 export function createPorsche(paintColor) {
@@ -231,5 +245,5 @@ export function createPorsche(paintColor) {
     if (wp.steer) wheels.steers.push(pivot);
   }
 
-  return { group: car, wheels, wheelRot: 0, steeringWheel: interior.steeringWheel };
+  return { group: car, wheels, wheelRot: 0, steeringWheel: interior.steeringWheel, gaugeNeedle: interior.gaugeNeedle };
 }
