@@ -12,12 +12,20 @@ function paintMaterial(color) {
 }
 
 const glassMaterial = new THREE.MeshPhysicalMaterial({
-  color: 0x0b0e12,
+  color: 0x11151a,
   metalness: 0.1,
   roughness: 0.05,
   envMapIntensity: 1.7,
   transparent: true,
-  opacity: 0.92
+  opacity: 0.35
+});
+
+const interiorMaterial = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.85 });
+const interiorShellMaterial = new THREE.MeshStandardMaterial({
+  color: 0x14161a, roughness: 0.9, side: THREE.BackSide
+});
+const clusterMaterial = new THREE.MeshStandardMaterial({
+  color: 0x05070a, emissive: 0xff8c1a, emissiveIntensity: 0.9, roughness: 0.4
 });
 
 const rubberMaterial = new THREE.MeshStandardMaterial({ color: 0x101113, roughness: 0.95 });
@@ -71,6 +79,68 @@ function buildWheel(radius, width) {
   return wheel;
 }
 
+function buildInterior(bodyGeo) {
+  const interior = new THREE.Group();
+
+  const shellGeo = bodyGeo.clone();
+  shellGeo.scale(0.93, 0.97, 0.9);
+  interior.add(new THREE.Mesh(shellGeo, interiorShellMaterial));
+
+  const dashboard = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 1.5), interiorMaterial);
+  dashboard.position.set(0.5, 0.9, 0);
+  interior.add(dashboard);
+
+  const dashTop = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 1.45), interiorMaterial);
+  dashTop.position.set(0.42, 1.03, 0);
+  interior.add(dashTop);
+
+  const cluster = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.13, 0.34), clusterMaterial);
+  cluster.position.set(0.32, 0.99, -0.33);
+  interior.add(cluster);
+
+  const console_ = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.28), interiorMaterial);
+  console_.position.set(-0.1, 0.46, 0);
+  interior.add(console_);
+
+  for (const side of [-1, 1]) {
+    const doorCard = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.4, 0.06), interiorMaterial);
+    doorCard.position.set(-0.2, 0.62, side * 0.86);
+    interior.add(doorCard);
+
+    const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 0.46), interiorMaterial);
+    seatBase.position.set(-0.5, 0.44, side * 0.33);
+    interior.add(seatBase);
+
+    const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.6, 0.46), interiorMaterial);
+    seatBack.position.set(-0.78, 0.78, side * 0.33);
+    seatBack.rotation.z = 0.15;
+    interior.add(seatBack);
+  }
+
+  const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.09, 0.32), interiorMaterial);
+  mirror.position.set(-0.08, 1.17, 0);
+  interior.add(mirror);
+
+  const swContainer = new THREE.Group();
+  swContainer.position.set(0.46, 0.92, -0.33);
+  swContainer.rotation.set(0, Math.PI / 2, 0.45);
+  const swSpinner = new THREE.Group();
+  swSpinner.add(new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.021, 10, 26), carbonMaterial));
+  for (const angle of [0, Math.PI, -Math.PI / 2]) {
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.024, 0.02), carbonMaterial);
+    spoke.position.set(Math.cos(angle) * 0.08, Math.sin(angle) * 0.08, 0);
+    spoke.rotation.z = angle;
+    swSpinner.add(spoke);
+  }
+  const hubGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.04, 12);
+  hubGeo.rotateX(Math.PI / 2);
+  swSpinner.add(new THREE.Mesh(hubGeo, carbonMaterial));
+  swContainer.add(swSpinner);
+  interior.add(swContainer);
+
+  return { group: interior, steeringWheel: swSpinner };
+}
+
 export function createPorsche(paintColor) {
   const car = new THREE.Group();
 
@@ -87,6 +157,9 @@ export function createPorsche(paintColor) {
   const body = new THREE.Mesh(bodyGeo, paintMaterial(paintColor));
   body.castShadow = true;
   car.add(body);
+
+  const interior = buildInterior(bodyGeo);
+  car.add(interior.group);
 
   const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.02, 1.46), glassMaterial);
   windshield.position.set(0.31, 1.08, 0);
@@ -158,5 +231,5 @@ export function createPorsche(paintColor) {
     if (wp.steer) wheels.steers.push(pivot);
   }
 
-  return { group: car, wheels, wheelRot: 0 };
+  return { group: car, wheels, wheelRot: 0, steeringWheel: interior.steeringWheel };
 }

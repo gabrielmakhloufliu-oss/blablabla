@@ -281,6 +281,7 @@ function updatePlayer(dt) {
   player.parts.wheelRot -= (player.speed / 0.34) * dt;
   for (const sp of player.parts.wheels.spinners) sp.rotation.z = player.parts.wheelRot;
   for (const st of player.parts.wheels.steers) st.rotation.y = player.steer * 0.42;
+  player.parts.steeringWheel.rotation.z = player.steer * 2.6;
 
   if (!player.onRoad && Math.abs(player.speed) > 6) {
     dustAcc += dt * 24;
@@ -365,13 +366,14 @@ function updateCamera(dt) {
   }
   const fx = Math.sin(player.heading), fz = Math.cos(player.heading);
   const rx = -Math.cos(player.heading), rz = Math.sin(player.heading);
+  const seatOffset = -0.33 + player.slide * 0.012;
   camera.position.set(
-    player.pos.x + fx * 1.35 + rx * player.slide * 0.03,
-    0.98,
-    player.pos.z + fz * 1.35 + rz * player.slide * 0.03
+    player.pos.x + fx * -0.18 + rx * seatOffset,
+    1.07,
+    player.pos.z + fz * -0.18 + rz * seatOffset
   );
-  camera.lookAt(player.pos.x + fx * 40, 1.55, player.pos.z + fz * 40);
-  const targetFov = 68 + Math.min(Math.abs(player.speed) / 64, 1) * 16;
+  camera.lookAt(player.pos.x + fx * 40 + rx * seatOffset, 1.32, player.pos.z + fz * 40 + rz * seatOffset);
+  const targetFov = 72 + Math.min(Math.abs(player.speed) / 64, 1) * 14;
   if (Math.abs(camera.fov - targetFov) > 0.05) {
     camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
