@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createPorsche } from './car.js';
 import { RACE_LAPS } from './track.js';
 
-const mod1 = (x) => ((x % 1) + 1) % 1;
+const mod1ai = (x) => ((x % 1) + 1) % 1;
 
 export class Opponent {
   constructor(track, def, pose, slot, scene) {
@@ -23,7 +23,7 @@ export class Opponent {
   }
 
   update(dt, racing, raceTime) {
-    const t = mod1(this.progress);
+    const t = mod1ai(this.progress);
     let target = this.track.speedLimitAt(t) * this.skill;
     if (this.finished) target = Math.min(target, 18);
 
@@ -41,7 +41,7 @@ export class Opponent {
   }
 
   applyTransform(dt) {
-    const t = mod1(this.progress);
+    const t = mod1ai(this.progress);
     const s = this.track.sampleAt(t);
     const wobble = Math.sin(t * Math.PI * 8 + this.phase) * 0.8 * Math.min(this.speed / 10, 1);
     this.pos.copy(s.point).addScaledVector(s.side, this.lane + wobble);
