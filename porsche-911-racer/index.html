@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>911 Circuit Sprint</title>
+<style>
+  :root {
+    --panel: rgba(12, 14, 18, 0.72);
+    --accent: #e8b23a;
+    --text: #f2f4f6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0d10; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    user-select: none;
+  }
+  #app, #app canvas { position: absolute; inset: 0; }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.42) 100%);
+  }
+  .panel {
+    position: absolute;
+    background: var(--panel);
+    border-left: 3px solid var(--accent);
+    padding: 10px 16px;
+    transform: skewX(-8deg);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+  }
+  .panel > * { transform: skewX(8deg); }
+  #topLeft { top: 18px; left: 22px; display: flex; gap: 18px; align-items: baseline; }
+  #position { font-size: 34px; font-weight: 800; font-style: italic; color: var(--accent); }
+  #lap { font-size: 18px; font-weight: 700; letter-spacing: 2px; }
+  #topCenter {
+    top: 18px; left: 50%; transform: translateX(-50%) skewX(-8deg);
+    text-align: center;
+  }
+  #topCenter > * { transform: skewX(8deg); }
+  #raceTime { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #bestLap { font-size: 13px; letter-spacing: 1px; color: #aab3bc; }
+  #minimap {
+    position: absolute; left: 22px; bottom: 22px;
+    background: rgba(12,14,18,0.55);
+    border-radius: 10px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+  }
+  #speedBox {
+    position: absolute; right: 30px; bottom: 26px; text-align: right;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+  }
+  #speed { font-size: 64px; font-weight: 800; font-style: italic; font-variant-numeric: tabular-nums; }
+  #revbar {
+    width: 240px; height: 8px; margin-top: 6px; margin-left: auto;
+    background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden;
+  }
+  #revfill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #4caf50, #e8b23a 60%, #e03a2a);
+    border-radius: 4px;
+  }
+  #gear {
+    font-size: 30px; font-weight: 800; color: var(--accent);
+    border: 2px solid var(--accent); border-radius: 8px;
+    padding: 2px 12px; margin-right: 12px; vertical-align: 14px;
+    display: inline-block; min-width: 28px; text-align: center;
+  }
+  #speedBox .unit { font-size: 18px; font-weight: 700; color: var(--accent); margin-left: 6px; letter-spacing: 2px; }
+  #hint {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; letter-spacing: 1px; color: rgba(255,255,255,0.55);
+    transition: opacity 1s;
+  }
+  #countdown {
+    position: absolute; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    font-size: 150px; font-weight: 900; font-style: italic;
+    color: var(--accent);
+    text-shadow: 0 6px 40px rgba(0,0,0,0.7), 0 0 60px rgba(232,178,58,0.4);
+    pointer-events: none;
+  }
+  #countdown.show { display: flex; }
+  .overlay {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, rgba(8,10,14,0.88), rgba(8,10,14,0.72));
+    backdrop-filter: blur(4px);
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    text-align: center; padding: 44px 60px;
+    background: rgba(15,17,22,0.9);
+    border-top: 4px solid var(--accent);
+    box-shadow: 0 20px 70px rgba(0,0,0,0.7);
+    max-width: 560px;
+  }
+  .card h1 {
+    font-size: 44px; font-weight: 900; font-style: italic; letter-spacing: 1px;
+    color: var(--text); margin-bottom: 6px;
+  }
+  .card h1 span { color: var(--accent); }
+  .card .sub { color: #aab3bc; margin-bottom: 24px; font-size: 15px; letter-spacing: 1px; }
+  .card .controls { font-size: 13.5px; color: #c8cfd6; line-height: 2; margin-bottom: 28px; }
+  .card .controls b {
+    background: #23262c; border: 1px solid #3a3e46; border-radius: 5px;
+    padding: 2px 8px; font-weight: 700; color: #fff;
+  }
+  button {
+    font: inherit; font-size: 19px; font-weight: 800; font-style: italic;
+    letter-spacing: 2px; cursor: pointer;
+    color: #10120f; background: var(--accent);
+    border: none; padding: 14px 46px;
+    transform: skewX(-8deg);
+    transition: filter 0.15s, transform 0.15s;
+  }
+  button:hover { filter: brightness(1.12); transform: skewX(-8deg) scale(1.04); }
+  #resultsBody { margin: 10px 0 26px; }
+  .row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 9px 16px; font-size: 17px; font-weight: 700;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    text-align: left;
+  }
+  .row.me { background: rgba(232,178,58,0.14); }
+  .row .pos { width: 34px; color: var(--accent); font-style: italic; }
+  .row .dot { width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+  .row .name { flex: 1; letter-spacing: 1px; }
+  .row .time { color: #aab3bc; font-variant-numeric: tabular-nums; font-size: 15px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="vignette"></div>
+
+  <div id="topLeft" class="panel">
+    <div id="position">P1</div>
+    <div id="lap">TOUR 1/3</div>
+  </div>
+  <div id="topCenter" class="panel">
+    <div id="raceTime">0:00.0</div>
+    <div id="bestLap">MEILLEUR TOUR —</div>
+  </div>
+  <canvas id="minimap" width="170" height="170"></canvas>
+  <div id="speedBox"><span id="gear">N</span><span id="speed">0</span><span class="unit">KM/H</span>
+    <div id="revbar"><div id="revfill"></div></div>
+  </div>
+  <div id="hint">ZQSD / WASD / Flèches &nbsp;·&nbsp; C caméra (extérieure / cockpit) &nbsp;·&nbsp; R replacer &nbsp;·&nbsp; M son</div>
+  <div id="countdown"></div>
+  <div id="fatal" class="overlay" style="display:none">
+    <div class="card"><h1>OOUPS <span>!</span></h1><div class="sub" id="fatalMsg"></div>
+    <div class="controls">Recharge la page (F5) pour réessayer.</div></div>
+  </div>
+
+  <div id="intro" class="overlay">
+    <div class="card">
+      <h1>911 <span>CIRCUIT</span> SPRINT</h1>
+      <div class="sub">Une course acharnée contre 4 rivales, au volant d'une 911.<br>3 tours · 5 pilotes · le meilleur temps gagne.</div>
+      <div class="controls">
+        <b>Z Q S D</b> / <b>Flèches</b> conduire &nbsp;&nbsp; <b>M</b> son<br>
+        Vue intérieure du cockpit, volant compris.
+        <b>R</b> replacer sur la piste &nbsp;&nbsp; <b>M</b> moteur sonore
+      </div>
+      <button id="startBtn">COMMENCER</button>
+    </div>
+  </div>
+
+  <div id="results" class="overlay hidden">
+    <div class="card">
+      <h1>ARRIVÉE <span>!</span></h1>
+      <div class="sub">Classement final</div>
+      <div id="resultsBody"></div>
+      <button id="restartBtn">REJOUER</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
