@@ -12,13 +12,25 @@ import { DustSystem } from './dust.js';
 
 const app = document.getElementById('app');
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+function showFatal(msg) {
+  const el = document.getElementById('fatal');
+  document.getElementById('fatalMsg').textContent = String(msg).slice(0, 300);
+  el.style.display = 'flex';
+}
+window.addEventListener('error', (e) => showFatal(e.message || 'inconnue'));
+window.addEventListener('unhandledrejection', (e) => showFatal(e.reason?.message || 'erreur réseau'));
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.62;
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  showFatal('Le contexte graphique (WebGL) a été perdu. Recharge la page.');
+});
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -64,17 +76,23 @@ sunLight.shadow.bias = -0.0004;
 sunLight.shadow.normalBias = 0.02;
 scene.add(sunLight, sunLight.target);
 
-const composer = new EffectComposer(
-  renderer,
-  new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
-    samples: 4,
-    type: THREE.HalfFloatType
-  })
-);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.38, 0.5, 1.0);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
+let composer = null;
+let bloomPass = null;
+try {
+  composer = new EffectComposer(
+    renderer,
+    new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+      samples: 4,
+      type: THREE.HalfFloatType
+    })
+  );
+  composer.addPass(new RenderPass(scene, camera));
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.38, 0.5, 1.0);
+  composer.addPass(bloomPass);
+  composer.addPass(new OutputPass());
+} catch (e) {
+  composer = null;
+}
 
 const track = createTrack(scene);
 
@@ -178,12 +196,16 @@ const audio = new EngineAudio();
 const keys = {};
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
+  if (e.code === 'KeyC') camMode = (camMode + 1) % 2;
   if (e.code === 'KeyM') audio.toggle();
   if (e.code === 'KeyR' && state !== 'intro') respawn();
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
+let camMode = 0;
+const camPos = new THREE.Vector3();
+let camInit = false;
 const _tmp = new THREE.Vector3();
 
 function respawn() {
@@ -192,6 +214,7 @@ function respawn() {
   player.heading = Math.atan2(t.x, t.z);
   player.speed = 0;
   player.slide = 0;
+  camInit = false;
 }
 
 let state = 'intro';
@@ -369,16 +392,29 @@ function updateCamera(dt) {
   const rx = -Math.cos(player.heading), rz = Math.sin(player.heading);
   const seatOffset = -0.33 + player.slide * 0.012;
   const speedRatio = Math.min(Math.abs(player.speed) / 64, 1);
-  const shake = speedRatio * speedRatio * 0.012;
-  const lookOffset = seatOffset + player.steer * 7 + player.slide * 0.6;
-  camera.position.set(
-    player.pos.x + fx * -0.18 + rx * seatOffset + (Math.random() - 0.5) * shake,
-    1.07 + (Math.random() - 0.5) * shake * 0.6,
-    player.pos.z + fz * -0.18 + rz * seatOffset + (Math.random() - 0.5) * shake
-  );
-  camera.lookAt(player.pos.x + fx * 40 + rx * lookOffset, 1.32, player.pos.z + fz * 40 + rz * lookOffset);
-  camera.rotateZ(-player.steer * 0.045 - player.slide * 0.006);
-  const targetFov = 72 + speedRatio * 14;
+  if (camMode === 0) {
+    const shake = speedRatio * speedRatio * 0.012;
+    const lookOffset = seatOffset + player.steer * 7 + player.slide * 0.6;
+    camera.position.set(
+      player.pos.x + fx * -0.18 + rx * seatOffset + (Math.random() - 0.5) * shake,
+      1.07 + (Math.random() - 0.5) * shake * 0.6,
+      player.pos.z + fz * -0.18 + rz * seatOffset + (Math.random() - 0.5) * shake
+    );
+    camera.lookAt(player.pos.x + fx * 40 + rx * lookOffset, 1.32, player.pos.z + fz * 40 + rz * lookOffset);
+    camera.rotateZ(-player.steer * 0.045 - player.slide * 0.006);
+  } else {
+    _tmp.set(
+      player.pos.x - fx * 9.5 + rx * player.slide * 0.12,
+      3.6,
+      player.pos.z - fz * 9.5 + rz * player.slide * 0.12
+    );
+    camPos.lerp(_tmp, camInit ? 1 - Math.exp(-dt * 4.5) : 1);
+    camInit = true;
+    camera.position.copy(camPos);
+    camera.lookAt(player.pos.x + fx * 5, 1.1, player.pos.z + fz * 5);
+    camera.rotateZ(-player.steer * 0.02);
+  }
+  const targetFov = (camMode === 0 ? 72 : 60) + speedRatio * 14;
   if (Math.abs(camera.fov - targetFov) > 0.05) {
     camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
@@ -398,6 +434,40 @@ function setStartLights(mode, count) {
       m.emissive.setHex(0x2bff40);
       m.emissiveIntensity = 3.2;
     }
+  }
+}
+
+let qualityLevel = 2;
+let fpsAcc = 0;
+let fpsFrames = 0;
+function applyQuality() {
+  if (qualityLevel === 2) {
+    if (bloomPass) bloomPass.enabled = true;
+    sunLight.castShadow = true;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  } else if (qualityLevel === 1) {
+    if (bloomPass) bloomPass.enabled = false;
+    sunLight.castShadow = true;
+    if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+    sunLight.shadow.mapSize.set(1024, 1024);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+  } else {
+    if (bloomPass) bloomPass.enabled = false;
+    sunLight.castShadow = false;
+    renderer.setPixelRatio(1);
+  }
+}
+function updateQuality(dt) {
+  fpsAcc += dt;
+  fpsFrames++;
+  if (fpsAcc >= 3) {
+    const fps = fpsFrames / fpsAcc;
+    if (fps < 26 && qualityLevel > 0) {
+      qualityLevel--;
+      applyQuality();
+    }
+    fpsAcc = 0;
+    fpsFrames = 0;
   }
 }
 
@@ -443,6 +513,7 @@ function animate() {
 
   dust.update(dt);
   updateCamera(dt);
+  updateQuality(dt);
 
   sunLight.position.set(
     player.pos.x + sunDir.x * 160,
@@ -463,7 +534,8 @@ function animate() {
   });
   hud.drawMinimap(player.pos, opponents);
 
-  composer.render();
+  if (composer) composer.render();
+  else renderer.render(scene, camera);
 }
 animate();
 

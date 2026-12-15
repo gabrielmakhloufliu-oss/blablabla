@@ -52,6 +52,15 @@
     text-shadow: 0 2px 12px rgba(0,0,0,0.6);
   }
   #speed { font-size: 64px; font-weight: 800; font-style: italic; font-variant-numeric: tabular-nums; }
+  #revbar {
+    width: 240px; height: 8px; margin-top: 6px; margin-left: auto;
+    background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden;
+  }
+  #revfill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #4caf50, #e8b23a 60%, #e03a2a);
+    border-radius: 4px;
+  }
   #gear {
     font-size: 30px; font-weight: 800; color: var(--accent);
     border: 2px solid var(--accent); border-radius: 8px;
@@ -142,9 +151,15 @@
     <div id="bestLap">MEILLEUR TOUR —</div>
   </div>
   <canvas id="minimap" width="170" height="170"></canvas>
-  <div id="speedBox"><span id="gear">N</span><span id="speed">0</span><span class="unit">KM/H</span></div>
-  <div id="hint">Vue cockpit (intérieur) · ZQSD / WASD / Flèches &nbsp;·&nbsp; R replacer &nbsp;·&nbsp; M son</div>
+  <div id="speedBox"><span id="gear">N</span><span id="speed">0</span><span class="unit">KM/H</span>
+    <div id="revbar"><div id="revfill"></div></div>
+  </div>
+  <div id="hint">ZQSD / WASD / Flèches &nbsp;·&nbsp; C caméra (cockpit / extérieure) &nbsp;·&nbsp; R replacer &nbsp;·&nbsp; M son</div>
   <div id="countdown"></div>
+  <div id="fatal" class="overlay" style="display:none">
+    <div class="card"><h1>OOUPS <span>!</span></h1><div class="sub" id="fatalMsg"></div>
+    <div class="controls">Recharge la page (F5) pour réessayer.</div></div>
+  </div>
 
   <div id="intro" class="overlay">
     <div class="card">
