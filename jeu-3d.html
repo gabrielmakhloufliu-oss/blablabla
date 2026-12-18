@@ -24,6 +24,7 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 #obj{top:14px;left:50%;transform:translateX(-50%);background:rgba(10,14,18,.78);border:1px solid #8a6d2f;border-radius:10px;padding:8px 18px;font-size:15px;color:#ffe9a8;max-width:80vw;text-align:center}
 #obj b{color:#fff}
 #carte{top:14px;left:14px;width:150px;height:150px;border-radius:10px;border:1px solid #3d4a3a;background:rgba(8,12,10,.8)}
+#amelioration{left:14px;top:174px;background:rgba(10,14,18,.72);border:1px solid #3d4a3a;border-radius:8px;padding:6px 10px;font-size:13px;color:#ffe9a8}
 #croix{top:50%;left:50%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:0;transition:opacity .2s}
 #croix::before,#croix::after{content:'';position:absolute;background:rgba(255,255,255,.85)}
 #croix::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
@@ -73,13 +74,14 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e8e2d0;font-family:Geor
 <div class="hud" id="fps"></div>
 <div class="hud" id="alt"></div>
 <canvas class="hud" id="carte" width="150" height="150"></canvas>
+<div class="hud" id="amelioration">Améliorations : <b id="pointsTxt">0</b> · touche U</div>
 <div class="hud" id="croix"></div>
 <div class="hud" id="pointRouge"></div>
 <div class="hud" id="toasts"></div>
 <div class="ecran" id="debut">
  <h1>LA DERNIÈRE ROUTE 3D</h1>
  <p>Les Terres Mutées sont envahies de créatures sorties de leurs nids. Votre Porsche 911 est votre meilleure arme : <span class="touche">écrasez-les à pleine vitesse</span>, ou descendez et <span class="touche">tirez à la carabine</span>. Détruisez les <b>4 nids</b>, puis affrontez <b>Gorgath</b> à la Tour Noire.<br><br>
- <span class="touche">ZQSD / WASD</span> conduire · <span class="touche">E</span> monter / descendre · <span class="touche">Souris</span> viser · <span class="touche">Clic</span> tirer · <span class="touche">R</span> recharger · <span class="touche">1-4</span> changer d'arme · <span class="touche">Clic droit</span> viser · <span class="touche">Maj</span> sprinter · <span class="touche">Espace</span> sauter (à pied) · <span class="touche">M</span> son</p>
+ <span class="touche">ZQSD / WASD</span> conduire · <span class="touche">E</span> monter / descendre · <span class="touche">Souris</span> viser · <span class="touche">Clic</span> tirer · <span class="touche">R</span> recharger · <span class="touche">U</span> améliorer · <span class="touche">1-4</span> changer d'arme · <span class="touche">Clic droit</span> viser · <span class="touche">Maj</span> sprinter · <span class="touche">Espace</span> sauter (à pied) · <span class="touche">M</span> son</p>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center"><span style="font-size:14px">Sensibilité souris :</span><input id="sensi" type="range" min="20" max="200" value="100"><span id="sensiVal" style="font-size:14px;min-width:44px;text-align:left">1.0x</span></div>
  <button id="jouer">JOUER</button>
 </div>
@@ -282,6 +284,41 @@ var pollen=(function(){
  var pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xffe9a8,size:0.09,transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending}));
  pts.frustumCulled=false;scene.add(pts);return pts;
 })();
+var pluie=(function(){
+ var N=700,pos=new Float32Array(N*3),vit=new Float32Array(N);
+ for(var i=0;i<N;i++){pos[i*3]=rand(-28,28);pos[i*3+1]=rand(0,42);pos[i*3+2]=rand(-28,28);vit[i]=rand(28,46)}
+ var cv=document.createElement('canvas');cv.width=16;cv.height=64;
+ var g=cv.getContext('2d');var gr=g.createLinearGradient(0,0,0,64);
+ gr.addColorStop(0,'rgba(210,230,245,0)');gr.addColorStop(0.45,'rgba(210,230,245,0.75)');gr.addColorStop(1,'rgba(210,230,245,0)');
+ g.fillStyle=gr;g.fillRect(6,0,4,64);
+ var tex=new THREE.CanvasTexture(cv);
+ var pts=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xc4d9e8,map:tex,size:1.25,transparent:true,opacity:0,depthWrite:false}));
+ pts.geometry.setAttribute('position',new THREE.BufferAttribute(pos,3));pts.frustumCulled=false;pts.visible=false;scene.add(pts);
+ return {pts:pts,pos:pos,vit:vit,N:N};
+})();
+var meteo={pluie:0,cible:0,temps:18};
+function majMeteo(dt){
+ meteo.temps-=dt;
+ if(meteo.temps<=0){meteo.temps=rand(35,65);meteo.cible=Math.random()<0.38?1:0;toast(meteo.cible?'La pluie arrive — visibilité réduite':'Le ciel se dégage');}
+ meteo.pluie=lerp(meteo.pluie,meteo.cible,clamp(dt*0.18,0,1));
+ var px=px2(),pz=pz2(),py=hauteur(px,pz);
+ pluie.pts.position.set(px,py,pz);
+ pluie.pts.visible=meteo.pluie>0.02;
+ pluie.pts.material.opacity=meteo.pluie*0.72;
+ if(pluie.pts.visible){
+  for(var i=0;i<pluie.N;i++){
+   var iy=i*3+1;
+   pluie.pos[iy]-=pluie.vit[i]*dt;
+   pluie.pos[i*3]+=dt*2.5;
+   if(pluie.pos[iy]<0){pluie.pos[iy]=rand(28,44);pluie.pos[i*3]=rand(-28,28);pluie.pos[i*3+2]=rand(-28,28)}
+  }
+  pluie.pts.geometry.attributes.position.needsUpdate=true;
+ }
+ scene.fog.density=0.00062+meteo.pluie*0.00085;
+ renderer.toneMappingExposure=1.18-meteo.pluie*0.16;
+ soleil.intensity*=1-meteo.pluie*0.35;
+ hemi.intensity*=1-meteo.pluie*0.18;
+}
 var oiseaux=[];
 (function(){
  for(var i=0;i<5;i++){
@@ -1487,12 +1524,13 @@ var muzFlash=0,recul=0;
 /* ============ ARMES ============ */
 var porteeTir=160;
 var armes=[
- {nom:'CARABINE',mag:30,magMax:30,res:90,dmg:34,delaiMax:0.16,delai:0,rechargT:1.35,recharg:0,pellets:1,spread:0.006,reculV:0.028,zoom:2.2},
- {nom:'POMPE',mag:6,magMax:6,res:18,dmg:12,delaiMax:0.95,delai:0,rechargT:2.3,recharg:0,pellets:8,spread:0.05,reculV:0.09,zoom:1.25},
- {nom:'PISTOLET',mag:12,magMax:12,res:-1,dmg:20,delaiMax:0.3,delai:0,rechargT:1.1,recharg:0,pellets:1,spread:0.004,reculV:0.02,zoom:1.5},
- {nom:'SNIPER',mag:5,magMax:5,res:12,dmg:130,delaiMax:1.5,delai:0,rechargT:2.8,recharg:0,pellets:1,spread:0.0008,reculV:0.13,zoom:5,scope:true}
+ {nom:'CARABINE',mag:30,magMax:30,res:90,dmg:34,delaiMax:0.16,delai:0,rechargT:1.35,recharg:0,pellets:1,spread:0.006,reculV:0.028,zoom:2.2,niv:0},
+ {nom:'POMPE',mag:6,magMax:6,res:18,dmg:12,delaiMax:0.95,delai:0,rechargT:2.3,recharg:0,pellets:8,spread:0.05,reculV:0.09,zoom:1.25,niv:0},
+ {nom:'PISTOLET',mag:12,magMax:12,res:-1,dmg:20,delaiMax:0.3,delai:0,rechargT:1.1,recharg:0,pellets:1,spread:0.004,reculV:0.02,zoom:1.5,niv:0},
+ {nom:'SNIPER',mag:5,magMax:5,res:12,dmg:130,delaiMax:1.5,delai:0,rechargT:2.8,recharg:0,pellets:1,spread:0.0008,reculV:0.13,zoom:5,scope:true,niv:0}
 ];
 var armeAct=0;
+var pointsAmelioration=0;
 function A(){return armes[armeAct]}
 function toucheSpheres(orig,dir,liste,rayonMul){
  var mieux=null,tMin=1e9;
@@ -1559,6 +1597,22 @@ function changerArme(i){
  majArme();majMun();sRecharge();
  toast('Arme : '+A().nom);
 }
+function majPoints(){var e=document.getElementById('pointsTxt');if(e)e.innerHTML=pointsAmelioration}
+function ajouterPoints(n){pointsAmelioration+=n;majPoints();toast('+'+n+' point(s) d’amélioration')}
+function ameliorerArme(){
+ var w=A();
+ if(w.niv>=3){toast(w.nom+' est déjà au niveau maximal');return}
+ if(pointsAmelioration<=0){toast('Gagnez des points en abattant des monstres ou en détruisant des nids');return}
+ pointsAmelioration--;
+ w.niv++;
+ w.dmg*=1.22;
+ w.magMax+=Math.max(1,Math.round(w.magMax*0.15));
+ w.mag=w.magMax;
+ w.spread*=0.88;
+ w.reculV*=0.92;
+ majPoints();majMun();sPris();
+ toast(w.nom+' améliorée au niveau '+(w.niv+1));
+}
 
 /* ============ MONSTRES ============ */
 var TYPES=[
@@ -1615,6 +1669,7 @@ function blesserMonstre(m,dmg,dir){
  if(dir){m.x+=dir.x*0.4;m.z+=dir.z*0.4}
  if(m.hp<=0){
   m.mort=true;scene.remove(m.g);if(m.ombre)scene.remove(m.ombre);tues++;
+  ajouterPoints(m.boss?5:1);
   sang(m.x,m.cy,m.z,20);sMiaule();
   var r=Math.random();
   if(r<0.38)deposer(m.x,m.z,'mun');else if(r<0.6)deposer(m.x,m.z,'sante');
@@ -1644,6 +1699,7 @@ var nestsDetruits=0;
 function detruireNid(n){
  if(n.mort)return;
  n.mort=true;nestsDetruits++;
+ ajouterPoints(2);
  boom(n.x,n.cy,n.z,true);secoue(0.8);
  n.coeurM.color.set(0x2a2a2a);n.lum.intensity=0;
  toast('Nid détruit ! ('+nestsDetruits+'/4)');
@@ -1731,14 +1787,15 @@ var elVoit=document.getElementById('voitNiv'),elVoitT=document.getElementById('v
 var elMun=document.getElementById('munTxt'),elVit=document.getElementById('vitesse'),elAlt=document.getElementById('alt');
 var elObj=document.getElementById('objTxt'),elCroix=document.getElementById('croix');
 var elDeg=document.getElementById('degats'),elEcl=document.getElementById('eclat');
-function majMun(){var w=A();elMun.innerHTML=w.mag+' / '+(w.res<0?'∞':w.res);document.getElementById('munNom').innerHTML=w.nom+' · touches 1-4';majSelArmes()}
+function majMun(){var w=A();elMun.innerHTML=w.mag+' / '+(w.res<0?'∞':w.res);document.getElementById('munNom').innerHTML=w.nom+' · niv '+(w.niv+1)+' · U améliorer';majSelArmes()}
 function majSelArmes(){
  var el=document.getElementById('selArmes');
- if(!el.getAttribute('data-ok')){
-  var h='';for(var i=0;i<armes.length;i++)h+='<div class="slotA" id="slotA'+i+'"><b>'+(i+1)+'</b>'+armes[i].nom+'</div>';
-  el.innerHTML=h;el.setAttribute('data-ok','1');
+ for(var j=0;j<armes.length;j++){
+  var e2=document.getElementById('slotA'+j);
+  if(!e2){e2=document.createElement('div');e2.id='slotA'+j;el.appendChild(e2)}
+  e2.className='slotA'+(j===armeAct?' actif':'');
+  e2.innerHTML='<b>'+(j+1)+'</b>'+armes[j].nom+' · niv '+(armes[j].niv+1);
  }
- for(var j=0;j<armes.length;j++){var e2=document.getElementById('slotA'+j);if(e2)e2.className='slotA'+(j===armeAct?' actif':'')}
 }
 function majBarres(){
  elPv.style.width=clamp(joueur.hp,0,100)+'%';elPvT.innerHTML=Math.ceil(clamp(joueur.hp,0,100));
@@ -1821,17 +1878,24 @@ var touches={},tirHold=false,joue=false;
 var etat='menu';
 window.addEventListener('keydown',function(e){
  touches[e.code]=true;
+ if(e.code==='KeyZ')touches.KeyW=true;
+ if(e.code==='KeyQ')touches.KeyA=true;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0)e.preventDefault();
  if(!joue)return;
  if(e.code==='KeyM'){sonOn=!sonOn;toast(sonOn?'Son activé':'Son coupé');if(!sonOn&&engGain)engGain.gain.value=0}
  if(e.code==='KeyR')recharger();
+ if(e.code==='KeyU')ameliorerArme();
  if(e.code==='KeyE')actionE();
  if(e.code==='Digit1')changerArme(0);
  if(e.code==='Digit2')changerArme(1);
  if(e.code==='Digit3')changerArme(2);
  if(e.code==='Digit4')changerArme(3);
 });
-window.addEventListener('keyup',function(e){touches[e.code]=false});
+window.addEventListener('keyup',function(e){
+ touches[e.code]=false;
+ if(e.code==='KeyZ')touches.KeyW=false;
+ if(e.code==='KeyQ')touches.KeyA=false;
+});
 var dragLook=false,visee=false,sensiMul=1,jj0=null;
 var tirSouris=false,viseeSouris=false,padKey={},padPrev=[];
 canvas.addEventListener('mousedown',function(e){
@@ -1858,7 +1922,7 @@ window.addEventListener('mousemove',function(e){
  }
 });
 function majManette(dt){
- var keys=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
+ var keys=['KeyW','KeyS','KeyA','KeyD','KeyZ','KeyQ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
  for(var k=0;k<keys.length;k++)padKey[keys[k]]=!!touches[keys[k]];
  var gp=null,pads=navigator.getGamepads?navigator.getGamepads():[];
  for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){gp=pads[i];break}
@@ -1869,9 +1933,9 @@ function majManette(dt){
   a0=ax[0]||0;a1=ax[1]||0;a2=ax[2]||0;a3=ax[3]||0;
   b0=bv(0);b2=bv(2);b3=bv(3);b4=bv(4);b5=bv(5);b6=bv(6);b7=bv(7);
   var dz=function(v){return Math.abs(v)>0.22?v:0};
-  touches.KeyW=padKey.KeyW||a1<-0.35;
+  touches.KeyW=padKey.KeyW||padKey.KeyZ||a1<-0.35;
   touches.KeyS=padKey.KeyS||a1>0.35;
-  touches.KeyA=padKey.KeyA||a0<-0.35;
+  touches.KeyA=padKey.KeyA||padKey.KeyQ||a0<-0.35;
   touches.KeyD=padKey.KeyD||a0>0.35;
   touches.Space=padKey.Space||b0>0.5;
   if(!joueur.enVoiture&&joueur.vivant){
@@ -1944,6 +2008,7 @@ function majCiel(dt){
  var sx=Math.cos(ang),sy=Math.sin(ang);
  var jour=clamp((sy+0.12)*2.2,0,1);
  var crepi=clamp(1-Math.abs(sy)*4,0,1)*Math.max(jour,0.15);
+ var nuit=1-jour;
  var px=px2(),pz=pz2();
  soleil.position.set(px+sx*160,Math.max(sy,0.06)*170,pz+55);
  soleil.target.position.set(px,0,pz);
@@ -1964,7 +2029,6 @@ function majCiel(dt){
  CIEL_MAT.uniforms.hBas.value.copy(tmp3);
  CIEL_MAT.uniforms.posSoleil.value.set(sx,sy,0.35).normalize();
  etoiles.material.opacity=(1-jour)*0.9*(0.82+0.18*Math.sin(horlogeTime*2.2));
- var nuit=1-jour;
  car.phares[0].intensity=car.phares[1].intensity=(nuit>0.55&&!car.morte)?2.4:0;
  car.spots[0].intensity=(nuit>0.55&&!car.morte)?1.8:0;
  car.mFeuAr.color.setHex(nuit>0.55?0xff2a20:0x551111);
@@ -2478,6 +2542,7 @@ function boucle(){
   majQuetes();
   majCamera(dt);
   majCiel(dt);
+  majMeteo(dt);
   elVit.innerHTML=Math.abs(Math.round((jet.en?jet.speed:car.speed)*3.6))+' <small>km/h</small>';
   if(elAlt){elAlt.style.opacity=jet.en?0.95:0;if(jet.en)elAlt.innerHTML=Math.round(jet.y)+' m d\'altitude'}
   tCarte-=dt;
@@ -2519,7 +2584,7 @@ window.addEventListener('resize',function(){
 });
 
 /* ============ DÉMARRAGE ============ */
-majObjectif();majMun();majBarres();majArme();
+majObjectif();majMun();majBarres();majArme();majPoints();
 diag.innerHTML='La Dernière Route 3D — prête !';
 document.getElementById('jouer').addEventListener('click',function(){
  initAudio();
