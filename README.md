@@ -26,3 +26,7 @@ Les Terres Mutées sont envahies de créatures. Votre 4x4 est votre meilleure ar
 Ouvrir `jeu-3d.html` dans un navigateur (connexion internet requise pour la bibliothèque Three.js).
 
 Commandes : **ZQSD / WASD** conduire ou marcher · **Souris** viser · **Clic** tirer · **E** monter/descendre du 4x4 · **R** recharger · **Maj** courir · **Espace** frein à main · **M** son
+
+## Prototype Unreal Engine 5
+
+Une base de prototype Unreal Engine 5 séparée est disponible dans [`unreal-prototype/`](unreal-prototype/README.md). Le jeu web existant reste inchangé.

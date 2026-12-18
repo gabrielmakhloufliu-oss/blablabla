@@ -1,0 +1,13 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.3",
+    "Category": "Game",
+    "Description": "Prototype d'aventure Unreal Engine 5 : missions, armes fictives et ameliorations.",
+    "Modules": [
+        {
+            "Name": "LastRoadUnreal",
+            "Type": "Runtime",
+            "LoadingPhase": "Default"
+        }
+    ]
+}
