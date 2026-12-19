@@ -1,0 +1,29 @@
+# Unreal Engine
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+/Build/
+Builds/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+.vs/
+.vsconfig
+*.sln
+*.slnx
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.xcodeproj
+*.xcworkspace
+*.code-workspace
+.idea/
+
+# Assets fournis dans les Releases GitHub
+Content/
+
+*.tmp
+*.log
+Thumbs.db

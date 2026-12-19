@@ -1,28 +1,39 @@
-# La Dernière Route 3D
+# AyWorld - Claude Edition
 
-Jeu d'aventure 3D en monde ouvert (WebGL/Three.js), contenu dans un seul fichier HTML : `jeu-3d.html`.
+Projet Unreal Engine 5.8.3 reproduit à partir de [Aywen1/ia-unreal-engine](https://github.com/Aywen1/ia-unreal-engine), version **Claude Edition**.
 
-## Le jeu
+Le gameplay, les graphismes, les cartes et les systèmes de jeu sont conservés. Seules les références de configuration invalides ont été corrigées.
 
-Les Terres Mutées sont envahies de créatures. Votre 4x4 est votre meilleure arme :
+## Contenu
 
-- **Grand monde ouvert** (1,2 × 1,2 km) : collines, forêts, lacs, montagnes enneigées, campement, Tour Noire
-- **4x4 pilotable** avec physique arcade : accélération, dérapage, frein à main, phares automatiques la nuit
-- **Dégâts de collision** : écrasez les monstres à pleine vitesse, percutez les nids, mais attention aux arbres et rochers — le 4x4 a sa propre barre de vie, explose, et est remplacé au camp
-- **Arme à feu** : carabine avec munitions, rechargement, recul, tracers, flash de bouche
-- **Monstres avec IA** : Griffeurs, Cracheurs (projectiles) et Colosses, qui chassent le joueur ou la voiture
-- **Aventure complète** : détruisez les 4 nids, puis affrontez **Gorgath**, le boss de la Tour Noire
-- **Ramassages** : munitions et kits de santé lâchés par les monstres
+- `AyWorld.uproject`
+- `Config/`
+- `Source/`
+- `Scripts/fetch_claude_assets.sh`
 
-## Graphismes
+Les assets `Content/` ne sont pas versionnés, comme dans le dépôt d’origine. Pour récupérer exactement les assets Claude, exécute :
 
-- Matériaux PBR (metalness/roughness), tone mapping ACES cinématique
-- Bloom (post-traitement UnrealBloom, avec repli automatique s'il ne charge pas)
-- Ombres douces dynamiques, cycle jour/nuit complet (ciel shader, soleil, lune, étoiles, nuages)
-- Particules : sang, étincelles, fumée, explosions, feu de camp
+```bash
+./Scripts/fetch_claude_assets.sh
+```
 
-## Jouer
+Le script télécharge les quatre archives de la release [`claude-v1`](https://github.com/Aywen1/ia-unreal-engine/releases/tag/claude-v1) et les extrait à la racine du projet. Il nécessite `gh` et `unzip`.
 
-Ouvrir `jeu-3d.html` dans un navigateur (connexion internet requise pour la bibliothèque Three.js).
+## Ouvrir le projet
 
-Commandes : **ZQSD / WASD** conduire ou marcher · **Souris** viser · **Clic** tirer · **E** monter/descendre du 4x4 · **R** recharger · **Maj** courir · **Espace** frein à main · **M** son
+1. Installer Unreal Engine 5.8.3 et Visual Studio 2022 avec le workload C++.
+2. Exécuter `./Scripts/fetch_claude_assets.sh`.
+3. Ouvrir `AyWorld.uproject` et compiler les modules `AyWorld` et `AyWorldEditor`.
+4. Ouvrir la carte `L_World` et lancer le jeu.
+
+## Corrections apportées
+
+- `Config/DefaultEditor.ini` pointe désormais vers `/Game/Maps/L_World.L_World` au lieu d’une carte inexistante.
+- `Config/DefaultEngine.ini` ne contient plus la ligne `DefaultGraphicsRHI` en double.
+- La section editor-only `AndroidFileServer` a été omise afin de ne pas dupliquer son token de sécurité ; elle ne concerne pas le gameplay.
+
+## Avertissements
+
+Le code et les assets sont fournis « tels quels », sans garantie. Le projet d’origine signale des bugs, des crashs possibles et des problèmes d’optimisation.
+
+Les assets peuvent être soumis aux licences de Meshy AI, Higgsfield, Epic Games, Poly Haven, Quixel/Fab ou d’autres sources tierces. Leur réutilisation en dehors de ce projet est sous la responsabilité de l’utilisateur. Consultez le [dépôt d’origine](https://github.com/Aywen1/ia-unreal-engine) pour les avertissements et droits complets.
